@@ -1,6 +1,6 @@
 {
-  "name": "erph-master",
-  "compatibility_date": "2026-12-05",
+  "name": "erph-test",
+  "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./"
   }
