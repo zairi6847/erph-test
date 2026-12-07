@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --primary-soft: #eef4ff;
+      --primary-border: #d2e3fc;
+      --success: #0f9d58;
+      --success-dark: #0b8043;
+      --success-soft: #edf7f1;
+      --success-border: #c6e7d4;
+      --danger: #d93025;
+      --danger-dark: #b31412;
+      --danger-soft: #fce8e6;
+      --danger-border: #f6c2be;
+      --warning: #d97706;
+      --warning-soft: #fef7e6;
+      --warning-border: #f8dfa3;
+      --admin: #6d28d9;
+      --admin-dark: #5b21b6;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      font-size: 11.5px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* HEADER BAR BIRU ASAL + LENCANA VERSI */
+    .header {
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ver-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    /* NAVIGASI TAB: AI | Info & GC | Alatan | Cetak */
+    .tabs {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      z-index: 15;
+    }
+
+    .tab-link {
+      flex: 1;
+      padding: 8px 2px 7px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .tab-link i { font-size: 12.5px; }
+    .tab-link:hover { color: var(--primary); background: #f8fafc; }
+    .tab-link.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* BAR NOTIFIKASI VERSI BAHARU (MUNCUL AUTOMATIK JIKA PERLU UPDATE) */
+    .update-banner {
+      display: none;
+      flex-shrink: 0;
+      background: #fef3c7;
+      border-bottom: 1px solid #f59e0b;
+      padding: 7px 9px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 14;
+    }
+
+    .update-banner-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #92400e;
+      line-height: 1.3;
+    }
+
+    .btn-banner-update {
+      flex-shrink: 0;
+      border: none;
+      background: var(--warning);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-banner-update:hover { background: #b45309; }
+
+    /* RUANG KANDUNGAN */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 9px 8px 18px;
+    }
+
+    .content::-webkit-scrollbar,
+    .scroll-box::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb,
+    .scroll-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    .tab-pane { display: none; animation: fadeIn 0.15s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* KAD MINIMALIS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* LENCANA BILANGAN SEMINGGU SEBARIS */
+    .week-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success-dark);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .mini-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card-desc {
+      font-size: 10px;
+      color: var(--muted);
+      margin: 0 0 7px 0;
+      line-height: 1.4;
+    }
+
+    /* SENARAI CHECKLIST */
+    .scroll-box {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: var(--bg);
+      margin-bottom: 0;
+    }
+
+    .day-header {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 9px;
+      margin: 5px 0 2px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+      display: block;
+    }
+    .day-header:first-child { margin-top: 0; }
+
+    .rph-item {
+      font-size: 10px;
+      padding: 3px 4px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .rph-item:hover { background: #e2e8f0; }
+    .rph-item input[type="checkbox"] {
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* BORANG */
+    .field-group { margin-bottom: 7px; }
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+
+    .form-control, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+    .form-control:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.14);
+    }
+    .form-control:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+    textarea { resize: vertical; min-height: 44px; }
+
+    /* RADIO OBJEKTIF SEBARIS */
+    .radio-group { display: flex; gap: 3px; }
+    .radio-group input[type="radio"] { display: none; }
+    .radio-group label {
+      font-size: 10px;
+      min-width: 21px;
+      text-align: center;
+      padding: 2px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #fff;
+      color: #475569;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .radio-group input[type="radio"]:checked + label {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* TOGGLE SWITCH RINGKAS */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .switch-label { font-size: 10px; font-weight: 600; color: #475569; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .switch { position: relative; display: inline-block; width: 30px; height: 16px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; transition: 0.2s; border-radius: 99px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 12px; width: 12px;
+      left: 2px; bottom: 2px; background: #fff;
+      transition: 0.2s; border-radius: 50%;
+    }
+    input:checked + .slider { background: var(--primary); }
+    input:checked + .slider:before { transform: translateX(14px); }
+
+    /* BUTANG */
+    .btn-row { display: flex; gap: 5px; margin-bottom: 6px; }
+    .btn-row .btn { margin-top: 0; flex: 1; }
+
+    .btn {
+      width: 100%;
+      padding: 7.5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 10.5px;
+      font-family: inherit;
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 4.5px 6px; font-size: 10px; }
+    .btn-icon { width: 23px; height: 22px; padding: 0; flex: 0 0 auto !important; margin-top: 0; font-size: 10px; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: var(--success-dark); }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-dark); }
+
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
+
+    .btn-admin { background: var(--admin); color: #fff; }
+    .btn-admin:hover:not(:disabled) { background: var(--admin-dark); }
+
+    .btn-soft-blue { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .btn-soft-blue:hover:not(:disabled) { background: #dbeafe; }
+
+    .btn-soft-red { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+    .btn-soft-red:hover:not(:disabled) { background: #fad2cf; }
+
+    .btn-soft-green { background: var(--success-soft); color: var(--success-dark); border-color: var(--success-border); }
+    .btn-soft-green:hover:not(:disabled) { background: #d4efe0; }
+
+    .btn-soft-amber { background: var(--warning-soft); color: #b45309; border-color: var(--warning-border); }
+    .btn-soft-amber:hover:not(:disabled) { background: #fdebc4; }
+
+    .btn-soft-gray { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .btn-soft-gray:hover:not(:disabled) { background: #e2e8f0; }
+
+    /* PANEL BOLEH LIPAT */
+    .collapsible-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* KOTAK ANALISIS PENGHANTARAN TOPIK */
+    .analysis-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .analysis-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .analysis-pct { color: var(--success-dark); }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .analysis-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .a-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 2px;
+    }
+
+    .a-stat-lbl {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .a-stat-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .a-stat-val.done { color: var(--success-dark); }
+    .a-stat-val.pending { color: var(--danger); }
+
+    .pending-wrap {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .pending-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .pending-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pending-chip {
+      border: 1px solid var(--warning-border);
+      background: var(--warning-soft);
+      color: #92400e;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pending-chip:hover {
+      background: var(--warning);
+      color: #ffffff;
+      border-color: var(--warning);
+    }
+
+    .all-done-msg {
+      margin-top: 6px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: var(--success-soft);
+      color: var(--success-dark);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* KAD VERSI & KEMAS KINI SISTEM */
+    .ver-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .ver-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .ver-box-lbl {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .ver-box-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ver-box-val.master { color: var(--primary); }
+
+    .changelog-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 9.5px;
+      color: #475569;
+      line-height: 1.4;
+      margin-bottom: 7px;
+      white-space: pre-line;
+      display: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .pill-done { background: #dcfce7; color: #166534; }
+    .pill-pending { background: #fef3c7; color: #92400e; }
+
+    .status-box {
+      margin-top: 6px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--muted);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    /* SENARAI PAUTAN */
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .link-item:last-child { margin-bottom: 0; }
+    .link-item:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .link-left { display: flex; align-items: center; gap: 7px; }
+
+    .footer {
+      text-align: center;
+      padding: 4px 0;
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+
+    /* FULLSCREEN LOADER */
+    .fullscreen-loader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(1.5px);
+      text-align: center;
+      padding: 16px;
+    }
+    .fullscreen-loader i { font-size: 30px; color: var(--primary); margin-bottom: 10px; }
+    .fullscreen-loader .loader-text { font-size: 11.5px; font-weight: 600; color: var(--text); }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 16px 14px;
+      border-radius: 10px;
+      text-align: center;
+      width: 100%;
+      max-width: 248px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+    }
+    .modal-icon { font-size: 28px; margin-bottom: 5px; }
+    .modal-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .modal-desc { font-size: 11px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .modal-buttons { display: flex; gap: 6px; }
+    .modal-buttons .btn { margin-top: 0; }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 10px;
+      left: 8px;
+      right: 8px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+      line-height: 1.35;
+    }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    .toast.warning { background: #92400e; }
+    .toast.info { background: #1e3a8a; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- HEADER BAR BIRU + LENCANA VERSI -->
+  <div class="header">
+    <div class="header-left">
+      <i class="fas fa-book-open"></i>
+      <span>Penjana AI e-RPH</span>
+    </div>
+    <span id="headerVerBadge" class="ver-pill">v...</span>
+  </div>
+
+  <!-- SUSUNAN TAB: AI | Info & GC | Alatan | Cetak -->
+  <div class="tabs">
+    <button class="tab-link active" onclick="openTab(event, 'tab-ai')">
+      <i class="fas fa-wand-magic-sparkles"></i>
+      <span>AI</span>
+    </button>
+    <button class="tab-link" onclick="openTab(event, 'tab-info')">
+      <i class="fas fa-graduation-cap"></i>
+      <span>Info &amp; GC</span>
+    </button>
+    <button class="tab-link" onclick="openTab(event, 'tab-tools')">
+      <i class="fas fa-sliders"></i>
+      <span>Alatan</span>
+    </button>
+    <button class="tab-link" onclick="openTab(event, 'tab-cetak')">
+      <i class="fas fa-file-pdf"></i>
+      <span>Cetak</span>
+    </button>
+  </div>
+
+  <!-- BAR NOTIFIKASI AUTO-UPDATE (TERSEMBUNYI JIKA SUDAH TERKINI) -->
+  <div id="updateBanner" class="update-banner">
+    <div class="update-banner-text">
+      <i class="fas fa-arrow-circle-up"></i> <span id="bannerVerText">Versi baharu tersedia!</span>
+    </div>
+    <button type="button" class="btn-banner-update" onclick="jalankanKemasKini()">
+      <i class="fas fa-sync-alt"></i> Kemas Kini
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- ================= TAB 1: AI ================= -->
+    <div id="tab-ai" class="tab-pane active">
+      <!-- 1. IMBASAN e-RPH -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-list-check" style="color:var(--primary);"></i> 1. Imbasan e-RPH</div>
+          <div class="header-actions">
+            <span class="week-pill" title="Jumlah RPH Seminggu">
+              <i class="fas fa-calendar-week"></i> <span id="countTotal">0</span>
+            </span>
+            <button class="btn btn-soft-green btn-icon" onclick="refreshScan()" title="Imbas Semula">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-soft-blue btn-sm" onclick="toggleAll('rph-chk', true)">Tanda Semua</button>
+          <button class="btn btn-soft-red btn-sm" onclick="toggleAll('rph-chk', false)">Nyah Tanda</button>
+        </div>
+
+        <div id="listRPH" class="scroll-box">Mengesan RPH...</div>
+      </div>
+
+      <!-- 2. JANA ARAHAN AI (GEMINI SAHAJA) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-robot" style="color:var(--primary);"></i> 2. Jana Arahan AI</div>
+          <div class="header-actions" title="Bilangan Objektif">
+            <span class="mini-label">Obj</span>
+            <div class="radio-group">
+              <input type="radio" id="obj1" name="bilObj" value="1" checked><label for="obj1">1</label>
+              <input type="radio" id="obj2" name="bilObj" value="2"><label for="obj2">2</label>
+              <input type="radio" id="obj3" name="bilObj" value="3"><label for="obj3">3</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label for="toggleNotaJana" class="switch-label"><i class="fas fa-pen-to-square" style="color:var(--primary);"></i> Nota Tambahan</label>
+          <label class="switch">
+            <input type="checkbox" id="toggleNotaJana" onchange="kawalanRuanganNota()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="kadNotaJana" style="display:none; margin-bottom:6px;">
+          <textarea id="notaCikgu" placeholder="Contoh: PAK21, Didik Hibur..." style="min-height:38px;"></textarea>
+        </div>
+
+        <button id="btnJana" class="btn btn-primary" style="margin-top:0;" onclick="runJana()">
+          <i class="fas fa-rocket"></i> Jana Arahan Gemini
+        </button>
+        <textarea id="output" style="display:none;"></textarea>
+      </div>
+
+      <!-- 3. IMPORT HASIL AI -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-file-import" style="color:var(--success);"></i> 3. Import Hasil AI</div>
+        </div>
+        <textarea id="inputImport" placeholder="Tampal jawapan Gemini di sini..."></textarea>
+        <button id="btnImport" class="btn btn-success" onclick="runImport()">
+          <i class="fas fa-download"></i> Import ke Sheet
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= TAB 2: INFO & GC ================= -->
+    <div id="tab-info" class="tab-pane">
+      <!-- 1. PENGHANTARAN e-RPH + ANALISIS TOPIK -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-paper-plane" style="color:var(--success);"></i> Penghantaran e-RPH</div>
+        </div>
+        <p class="card-desc">Pilih kelas dan minggu untuk terus membuka tugasan di Google Classroom.</p>
+
+        <button type="button" class="btn btn-success" style="margin-top:0;" onclick="toggleStudentGCPanel()">
+          <i class="fas fa-cloud-upload-alt"></i> Penghantaran e-RPH
+        </button>
+
+        <div id="student-gc-panel" class="collapsible-panel">
+          <div class="panel-top">
+            <span>Mod Penghantar (Student)</span>
+            <button type="button" class="btn btn-soft-green btn-icon" onclick="muatSenaraiKelasMurid(true)" title="Muat Semula">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="stu-course-select">1. Pilih Kelas:</label>
+            <select id="stu-course-select" class="form-control" onchange="onStudentCourseSelected()">
+              <option value="">-- Sila Pilih Kelas --</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="stu-topic-select">2. Pilih Topik:</label>
+            <select id="stu-topic-select" class="form-control" onchange="onStudentTopicSelected()" disabled>
+              <option value="">-- Pilih Topik --</option>
+            </select>
+          </div>
+
+          <!-- PAPARAN ANALISIS PENGHANTARAN MENGIKUT TOPIK -->
+          <div id="stu-topic-analysis" class="analysis-box" style="display:none;"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="stu-work-select">3. Pilih Minggu / Tugasan:</label>
+            <select id="stu-work-select" class="form-control" onchange="onStudentWorkSelected()" disabled>
+              <option value="">-- Pilih Tugasan --</option>
+            </select>
+          </div>
+
+          <div id="stu-status-badge"></div>
+
+          <button type="button" id="btn-hantar-gc" class="btn btn-success" style="margin-top:2px;" onclick="prosesHantarERPH()" disabled>
+            <i class="fas fa-external-link-alt"></i> Lampirkan &amp; Turn In e-RPH
+          </button>
+
+          <div id="stu-gc-status" class="status-box"></div>
+        </div>
+      </div>
+
+      <!-- 2. PAUTAN & PANDUAN (KLIK BARU PAPAR) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-circle-info" style="color:var(--primary);"></i> Panduan &amp; Portal</div>
+        </div>
+        <p class="card-desc">Akses portal rasmi dan video panduan penggunaan e-RPH.</p>
+
+        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="togglePanduanPanel()">
+          <i class="fas fa-folder-open"></i> Panduan &amp; Portal
+        </button>
+
+        <div id="panduan-panel" class="collapsible-panel">
+          <div class="panel-top">
+            <span>Pautan &amp; Rujukan</span>
+          </div>
+          <button class="link-item" onclick="runScriptQuiet('infoLink')">
+            <span class="link-left"><i class="fas fa-globe" style="color:var(--primary);"></i> Site e-RPH</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina01')">
+            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan Asas</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina02')">
+            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan e-RPH</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. ADMIN GOOGLE CLASSROOM -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-user-shield" style="color:var(--admin);"></i> Zon Pentadbir</div>
+        </div>
+        <p class="card-desc">Jana jadual tugasan e-RPH setahun dalam Google Classroom.</p>
+
+        <button type="button" class="btn btn-admin" style="margin-top:0;" onclick="toggleGCPanel()">
+          <i class="fas fa-chalkboard-user"></i> Admin Google Classroom
+        </button>
+
+        <div id="gc-panel" class="collapsible-panel">
+          <div class="panel-top">
+            <span>Mod Pentadbir (Guru)</span>
+            <button type="button" class="btn btn-soft-gray btn-icon" onclick="muatSenaraiKelasAdmin(true)" title="Muat Semula">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="gc-course-select">Pilih Kelas:</label>
+            <select id="gc-course-select" class="form-control" onchange="onCourseSelected()">
+              <option value="">-- Sila Pilih Kelas --</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="gc-topic-select">Pilih / Bina Topik:</label>
+            <select id="gc-topic-select" class="form-control" onchange="toggleNewTopicInput()" disabled>
+              <option value="">-- Pilih Topik --</option>
+              <option value="NEW">+ Bina Topik Baharu</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="gc-new-topic-wrap" style="display:none;">
+            <input type="text" id="gc-new-topic-name" class="form-control" placeholder="Contoh: 02. Penghantaran e-RPH 2026">
+          </div>
+
+          <button type="button" id="btn-jana-gc" class="btn btn-admin" style="margin-top:2px;" onclick="prosesJanaGC()" disabled>
+            <i class="fas fa-calendar-plus"></i> Jana Tugasan Setahun
+          </button>
+
+          <div id="gc-status" class="status-box"></div>
+        </div>
+      </div>
+
+      <!-- 4. VERSI & KEMAS KINI SISTEM (AUTO-UPDATE DARIPADA MASTERCOPY) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-cloud-arrow-down" style="color:var(--primary);"></i> Kemas Kini Sistem</div>
+          <button type="button" class="btn btn-soft-blue btn-icon" onclick="semakVersi(true)" title="Semak Versi Terkini">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+
+        <div class="ver-grid">
+          <div class="ver-box">
+            <span class="ver-box-lbl">Versi Anda</span>
+            <span id="verLocal" class="ver-box-val">...</span>
+          </div>
+          <div class="ver-box">
+            <span class="ver-box-lbl">Versi Master</span>
+            <span id="verMaster" class="ver-box-val master">...</span>
+          </div>
+        </div>
+
+        <div id="verStatusBadge" style="text-align:center;"></div>
+        <div id="verChangelog" class="changelog-box"></div>
+
+        <button type="button" id="btnUpdateMaster" class="btn btn-soft-blue" style="margin-top:0;" onclick="jalankanKemasKini()">
+          <i class="fas fa-rotate"></i> Kemas Kini Skrip Master
+        </button>
+      </div>
+
+      <div class="footer">e-RPH &bull; Cikgu Zairi</div>
+    </div>
+
+    <!-- ================= TAB 3: ALATAN ================= -->
+    <div id="tab-tools" class="tab-pane">
+      <!-- 1. PADAM RPH -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-trash-alt" style="color:var(--danger);"></i> 1. Padam Kandungan RPH</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-soft-red btn-sm" onclick="toggleAll('rph-del-chk', true)">Tanda Semua</button>
+          <button class="btn btn-soft-gray btn-sm" onclick="toggleAll('rph-del-chk', false)">Nyah Tanda</button>
+        </div>
+        <div id="listPadamRPH" class="scroll-box" style="margin-bottom:7px;">Mengimbas senarai...</div>
+        <div class="field-group">
+          <select id="jenisPadam" class="form-control">
+            <option value="semua">Padam Semua Lengkap</option>
+            <option value="sk_sp">Padam SK &amp; SP Sahaja</option>
+            <option value="ai_sahaja">Padam Objektif &amp; Aktiviti</option>
+            <option value="Aktiviti">Padam Aktiviti Sahaja</option>
+          </select>
+        </div>
+        <button class="btn btn-danger" style="margin-top:0;" onclick="runPadamTerpilih()">
+          <i class="fas fa-trash-alt"></i> Padam Terpilih
+        </button>
+      </div>
+
+      <!-- 2. TETAPAN KUMPULAN A / B -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-calendar-week" style="color:var(--warning);"></i> 2. Hari Kumpulan A / B</div>
+        </div>
+        <p class="card-desc">Pilih tarikh Ahad atau Isnin di tab <b>MENU</b> dahulu.</p>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button type="button" class="btn btn-soft-amber btn-sm" onclick="runScriptWithLoader('generateKumpA', 'Menjana Kumpulan A...')">Kump A (Ahad)</button>
+          <button type="button" class="btn btn-soft-amber btn-sm" onclick="runScriptWithLoader('generateKumpB', 'Menjana Kumpulan B...')">Kump B (Isnin)</button>
+        </div>
+      </div>
+
+      <!-- 3. PAPARAN BARIS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-eye" style="color:var(--primary);"></i> 3. Paparan Baris RPH</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button id="btnAutoHide" class="btn btn-primary btn-sm" onclick="runAutoHideWithTick()">
+            <i class="fas fa-eye-slash" id="iconHide"></i> Sembunyi Kosong
+          </button>
+          <button class="btn btn-soft-blue btn-sm" onclick="runPaparSemua()">
+            <i class="fas fa-eye"></i> Papar Semua
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. JAJARAN -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-align-left" style="color:var(--primary);"></i> 4. Jajaran Tulisan</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button class="btn btn-soft-blue btn-sm" onclick="runAlignmentRPH('KIRI')">BM / BI (Kiri)</button>
+          <button class="btn btn-soft-green btn-sm" onclick="runAlignmentRPH('KANAN')">Jawi / Arab (Kanan)</button>
+        </div>
+      </div>
+
+      <!-- 5. PENYELENGGARAAN -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-wrench" style="color:var(--muted);"></i> 5. Penyelenggaraan</div>
+        </div>
+        <div class="switch-row">
+          <label for="toggleTS25" class="switch-label">Papar Ruangan TS25</label>
+          <label class="switch">
+            <input type="checkbox" id="toggleTS25" onchange="runToggleTS25()">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-soft-amber btn-sm" style="margin-top:2px;" onclick="runScriptWithLoader('AutoBaikiSemua8RPH_Menengah_Final', 'Membaik pulih dropdown...')">
+          <i class="fas fa-screwdriver-wrench"></i> Baik Pulih Tapak Dropdown
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= TAB 4: CETAK ================= -->
+    <div id="tab-cetak" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-file-pdf" style="color:var(--warning);"></i> Cetak / Simpan PDF</div>
+          <button class="btn btn-soft-amber btn-icon" onclick="refreshScan()" title="Segar Semula">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+        <p class="card-desc">Tandakan RPH untuk dieksport ke format PDF A4.</p>
+        <div class="btn-row">
+          <button class="btn btn-soft-blue btn-sm" onclick="toggleAll('rph-cetak-chk', true)">Tanda Semua</button>
+          <button class="btn btn-soft-gray btn-sm" onclick="toggleAll('rph-cetak-chk', false)">Nyah Tanda</button>
+        </div>
+        <div id="listCetakRPH" class="scroll-box" style="margin-bottom:7px;">Mengimbas senarai...</div>
+        <button class="btn btn-warning" style="margin-top:0;" onclick="runCetak()">
+          <i class="fas fa-file-arrow-down"></i> Muat Turun PDF
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULLSCREEN LOADER -->
+<div id="fullScreenLoader" class="fullscreen-loader">
+  <i class="fas fa-circle-notch fa-spin"></i>
+  <div id="loaderText" class="loader-text">Memproses...</div>
+</div>
+
+<!-- MODAL PROMPT SIAP -->
+<div id="modalPrompt" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-icon">📋</div>
+    <div class="modal-title">Prompt Siap Disalin</div>
+    <div class="modal-desc">Buka <strong>Gemini</strong> dan tekan <strong>Paste (Ctrl+V)</strong>.</div>
+    <div class="modal-buttons">
+      <button class="btn btn-success" onclick="bukaAI()">Buka Gemini</button>
+      <button class="btn btn-soft-gray" style="flex:0.7;" onclick="tutupModal('modalPrompt')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PENGESAHAN -->
+<div id="modalConfirm" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title" id="confirmTitle">Pengesahan</div>
+    <div class="modal-desc" id="confirmDesc">Adakah anda pasti?</div>
+    <div class="modal-buttons">
+      <button class="btn btn-danger" id="btnConfirmYes">Ya, Padam</button>
+      <button class="btn btn-soft-gray" onclick="tutupModal('modalConfirm')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+  var cacheStudent = { coursesLoaded: false, dataByCourse: {} };
+  var cacheAdmin = { coursesLoaded: false, topicsByCourse: {} };
+  var currentSheetUrl = "";
+  var confirmCallback = null;
+
+  /* ================= PENGHALA TERAS OTA (EXEC CORE) ================= */
+  function runCore(fnName, args, onSuccess, onFailure) {
+    var runner = google.script.run;
+    if (onSuccess) runner = runner.withSuccessHandler(onSuccess);
+    if (onFailure) runner = runner.withFailureHandler(onFailure);
+    runner.execCore(fnName, args || []);
+  }
+
+  /* ================= SISTEM SEMAKAN & KEMAS KINI VERSI ================= */
+  function semakVersi(manualTrigger) {
+    if (manualTrigger) showToast("Menyemak versi terkini daripada Master...", "info");
+
+    google.script.run
+      .withSuccessHandler(function(info) {
+        if (!info) return;
+
+        var localText = "v" + (info.localVersion || "0.0.0");
+        document.getElementById('headerVerBadge').innerText = localText;
+        document.getElementById('verLocal').innerText = localText;
+
+        if (!info.ok) {
+          document.getElementById('verMaster').innerText = "Ralat";
+          document.getElementById('verStatusBadge').innerHTML =
+            '<span class="status-pill pill-pending"><i class="fas fa-wifi"></i> Gagal hubungi Master</span>';
+          if (manualTrigger) showToast("Gagal menyemak versi: " + info.error, "error");
+          return;
+        }
+
+        var masterText = "v" + info.masterVersion;
+        document.getElementById('verMaster').innerText = masterText;
+
+        var changelogEl = document.getElementById('verChangelog');
+        if (info.changelog) {
+          changelogEl.innerText = "Nota (" + (info.masterDate || "-") + "):\n" + info.changelog;
+          changelogEl.style.display = "block";
+        } else {
+          changelogEl.style.display = "none";
+        }
+
+        var banner = document.getElementById('updateBanner');
+        var btnUpdate = document.getElementById('btnUpdateMaster');
+        var badgeEl = document.getElementById('verStatusBadge');
+
+        if (info.hasUpdate) {
+          banner.style.display = "flex";
+          document.getElementById('bannerVerText').innerText = "Versi baharu " + masterText + " tersedia!";
+          badgeEl.innerHTML = '<span class="status-pill pill-pending"><i class="fas fa-arrow-up"></i> Perlu Kemas Kini (' + masterText + ')</span>';
+          btnUpdate.className = "btn btn-warning";
+          btnUpdate.innerHTML = '<i class="fas fa-cloud-arrow-down"></i> Kemas Kini ke ' + masterText;
+          if (manualTrigger) showToast("Versi baharu " + masterText + " tersedia untuk dikemas kini!", "warning");
+        } else {
+          banner.style.display = "none";
+          badgeEl.innerHTML = '<span class="status-pill pill-done"><i class="fas fa-check-circle"></i> Anda guna versi terkini</span>';
+          btnUpdate.className = "btn btn-soft-blue";
+          btnUpdate.innerHTML = '<i class="fas fa-rotate"></i> Segerak Semula (' + localText + ')';
+          if (manualTrigger) showToast("Sistem anda sudah berada pada versi terkini (" + localText + ").", "success");
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (manualTrigger) showToast("Ralat semak versi: " + err.message, "error");
+      })
+      .semakVersiMaster();
+  }
+
+  function jalankanKemasKini() {
+    showLoader("Memuat turun skrip & antaramuka terkini daripada Master...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideLoader();
+        showToast("Berjaya dikemas kini ke v" + (res && res.version ? res.version : "terkini") + "!", "success");
+      })
+      .withFailureHandler(function(err) {
+        hideLoader();
+        showToast("Gagal mengemas kini: " + err.message, "error");
+      })
+      .kemasKiniDariMaster(false);
+  }
+
+  /* ================= UTILITI UI ================= */
+  function openTab(evt, tabId) {
+    var panes = document.getElementsByClassName("tab-pane");
+    for (var i = 0; i < panes.length; i++) panes[i].classList.remove("active");
+    var links = document.getElementsByClassName("tab-link");
+    for (var j = 0; j < links.length; j++) links[j].classList.remove("active");
+    document.getElementById(tabId).classList.add("active");
+    evt.currentTarget.classList.add("active");
+  }
+
+  function showLoader(text) {
+    document.getElementById('loaderText').innerText = text || "Memproses...";
+    document.getElementById('fullScreenLoader').style.display = "flex";
+  }
+
+  function hideLoader() {
+    document.getElementById('fullScreenLoader').style.display = "none";
+  }
+
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    var t = type || 'info';
+    var icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+    toast.className = 'toast ' + t;
+    toast.innerHTML = '<i class="fas ' + (icons[t] || 'fa-circle-info') + '" style="margin-top:2px;"></i><span>' + escapeHtml(message) + '</span>';
+    container.appendChild(toast);
+    setTimeout(function() {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.2s';
+      setTimeout(function() { toast.remove(); }, 220);
+    }, 3200);
+  }
+
+  function showConfirm(title, desc, onYes) {
+    document.getElementById('confirmTitle').innerText = title;
+    document.getElementById('confirmDesc').innerText = desc;
+    confirmCallback = onYes;
+    document.getElementById('modalConfirm').style.display = 'flex';
+  }
+
+  document.getElementById('btnConfirmYes').addEventListener('click', function() {
+    tutupModal('modalConfirm');
+    if (typeof confirmCallback === 'function') {
+      var fn = confirmCallback;
+      confirmCallback = null;
+      fn();
+    }
+  });
+
+  function tutupModal(id) { document.getElementById(id).style.display = 'none'; }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function toggleAll(className, status) {
+    var chks = document.getElementsByClassName(className);
+    for (var i = 0; i < chks.length; i++) chks[i].checked = status;
+  }
+
+  function getCheckedValues(className) {
+    var selected = [];
+    var chks = document.getElementsByClassName(className);
+    for (var i = 0; i < chks.length; i++) if (chks[i].checked) selected.push(chks[i].value);
+    return selected;
+  }
+
+  function copyRawText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function() { fallbackCopyText(text); });
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+
+  function kawalanRuanganNota() {
+    document.getElementById('kadNotaJana').style.display =
+      document.getElementById('toggleNotaJana').checked ? "block" : "none";
+  }
+
+  /* ================= IMBASAN RPH ================= */
+  function refreshScan() {
+    var msgLoading = '<div style="text-align:center; padding:10px; color:#64748b; font-size:10px;"><i class="fas fa-spinner fa-spin"></i> Mengimbas...</div>';
+    document.getElementById('listRPH').innerHTML = msgLoading;
+    document.getElementById('listPadamRPH').innerHTML = msgLoading;
+    document.getElementById('listCetakRPH').innerHTML = msgLoading;
+
+    runCore('getRPHStatus', [],
+      function(data) {
+        document.getElementById('countTotal').innerText = data.countTotal || 0;
+
+        var list = data.list || [];
+        if (list.length === 0) {
+          var emptyHtml = '<div style="text-align:center; padding:12px 6px; color:#64748b; font-size:10px;">Tiada RPH aktif dikesan.<br>Pastikan SK/SP telah diisi.</div>';
+          document.getElementById('listRPH').innerHTML = emptyHtml;
+          document.getElementById('listPadamRPH').innerHTML = emptyHtml;
+          document.getElementById('listCetakRPH').innerHTML = emptyHtml;
+          return;
+        }
+
+        var htmlAI = "", htmlPadam = "", htmlCetak = "", currentDay = "";
+        list.forEach(function(item) {
+          if (item.day !== currentDay) {
+            currentDay = item.day;
+            var header = '<span class="day-header">' + escapeHtml(currentDay) + '</span>';
+            htmlAI += header; htmlPadam += header; htmlCetak += header;
+          }
+          var id = escapeHtml(item.id), lbl = escapeHtml(item.label);
+          htmlAI += '<label class="rph-item"><input type="checkbox" class="rph-chk" value="' + id + '"><span>' + lbl + '</span></label>';
+          htmlPadam += '<label class="rph-item"><input type="checkbox" class="rph-del-chk" value="' + id + '"><span>' + lbl + '</span></label>';
+          htmlCetak += '<label class="rph-item"><input type="checkbox" class="rph-cetak-chk" value="' + id + '"><span>' + lbl + '</span></label>';
+        });
+
+        document.getElementById('listRPH').innerHTML = htmlAI;
+        document.getElementById('listPadamRPH').innerHTML = htmlPadam;
+        document.getElementById('listCetakRPH').innerHTML = htmlCetak;
+      },
+      function(err) {
+        var errHtml = '<div style="color:#d93025; font-size:10px; padding:6px;">Ralat: ' + escapeHtml(err.message) + '</div>';
+        document.getElementById('listRPH').innerHTML = errHtml;
+        document.getElementById('listPadamRPH').innerHTML = errHtml;
+        document.getElementById('listCetakRPH').innerHTML = errHtml;
+      }
+    );
+  }
+
+  /* ================= TAB AI (GEMINI SAHAJA) ================= */
+  function runJana() {
+    var selected = getCheckedValues('rph-chk');
+    if (selected.length === 0) return showToast("Sila tandakan sekurang-kurangnya satu RPH.", "warning");
+
+    var bilObjektif = document.querySelector('input[name="bilObj"]:checked').value;
+    var nota = document.getElementById('notaCikgu').value;
+
+    showLoader("Menjana arahan Gemini...");
+    runCore('generatePromptsSelected', [selected, nota, bilObjektif],
+      function(txt) {
+        hideLoader();
+        document.getElementById('output').value = txt;
+        copyRawText(txt);
+        document.getElementById('modalPrompt').style.display = "flex";
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function bukaAI() {
+    copyRawText(document.getElementById("output").value);
+    tutupModal('modalPrompt');
+    window.open("https://gemini.google.com", '_blank');
+  }
+
+  function runImport() {
+    var val = document.getElementById('inputImport').value.trim();
+    if (!val) return showToast("Sila tampal jawapan Gemini dahulu.", "warning");
+
+    showLoader("Mengimport RPH...");
+    runCore('importRPHStrict', [val],
+      function() {
+        hideLoader();
+        document.getElementById('inputImport').value = "";
+        showToast("Import berjaya!", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat import: " + err.message, "error");
+      }
+    );
+  }
+
+  /* ================= TAB INFO & GC: TOGGLE PANEL ================= */
+  function toggleStudentGCPanel() {
+    var stuPanel = document.getElementById('student-gc-panel');
+    document.getElementById('panduan-panel').style.display = 'none';
+    document.getElementById('gc-panel').style.display = 'none';
+    var opening = (stuPanel.style.display === 'none' || stuPanel.style.display === '');
+    stuPanel.style.display = opening ? 'block' : 'none';
+    if (opening && !cacheStudent.coursesLoaded) muatSenaraiKelasMurid(false);
+  }
+
+  function togglePanduanPanel() {
+    var panduanPanel = document.getElementById('panduan-panel');
+    document.getElementById('student-gc-panel').style.display = 'none';
+    document.getElementById('gc-panel').style.display = 'none';
+    var opening = (panduanPanel.style.display === 'none' || panduanPanel.style.display === '');
+    panduanPanel.style.display = opening ? 'block' : 'none';
+  }
+
+  function toggleGCPanel() {
+    var panel = document.getElementById('gc-panel');
+    document.getElementById('student-gc-panel').style.display = 'none';
+    document.getElementById('panduan-panel').style.display = 'none';
+    var opening = (panel.style.display === 'none' || panel.style.display === '');
+    panel.style.display = opening ? 'block' : 'none';
+    if (opening && !cacheAdmin.coursesLoaded) muatSenaraiKelasAdmin(false);
+  }
+
+  /* ================= TAB INFO & GC: PENGHANTARAN + ANALISIS ================= */
+  function muatSenaraiKelasMurid(forceReload) {
+    var selectKelas = document.getElementById('stu-course-select');
+    var status = document.getElementById('stu-gc-status');
+    if (forceReload) {
+      cacheStudent.coursesLoaded = false;
+      cacheStudent.dataByCourse = {};
+      document.getElementById('stu-topic-select').disabled = true;
+      document.getElementById('stu-work-select').disabled = true;
+      document.getElementById('btn-hantar-gc').disabled = true;
+      document.getElementById('stu-status-badge').innerHTML = "";
+      document.getElementById('stu-topic-analysis').style.display = "none";
+    }
+    status.innerText = "Memuatkan senarai kelas...";
+
+    runCore('getStudentCourses', [],
+      function(courses) {
+        selectKelas.innerHTML = '<option value="">-- Sila Pilih Kelas --</option>';
+        if (!courses || courses.length === 0) {
+          status.innerText = "Tiada kelas aktif ditemui (peranan Murid).";
+          return;
+        }
+        courses.forEach(function(c) {
+          var opt = document.createElement('option');
+          opt.value = c.id;
+          opt.innerText = c.name;
+          selectKelas.appendChild(opt);
+        });
+        cacheStudent.coursesLoaded = true;
+        status.innerText = "";
+      },
+      function(err) {
+        status.innerHTML = '<span style="color:#d93025;">' + escapeHtml(err.message) + '</span>';
+      }
+    );
+  }
+
+  function onStudentCourseSelected() {
+    var courseId = document.getElementById('stu-course-select').value;
+    var selectTopic = document.getElementById('stu-topic-select');
+    var selectWork = document.getElementById('stu-work-select');
+    var btnHantar = document.getElementById('btn-hantar-gc');
+    var status = document.getElementById('stu-gc-status');
+
+    selectTopic.innerHTML = '<option value="">-- Pilih Topik --</option>';
+    selectWork.innerHTML = '<option value="">-- Pilih Tugasan --</option>';
+    selectTopic.disabled = true;
+    selectWork.disabled = true;
+    btnHantar.disabled = true;
+    document.getElementById('stu-status-badge').innerHTML = "";
+    document.getElementById('stu-topic-analysis').style.display = "none";
+    status.innerText = "";
+
+    if (!courseId) return;
+
+    if (cacheStudent.dataByCourse[courseId]) {
+      renderStudentTopics(cacheStudent.dataByCourse[courseId]);
+      return;
+    }
+
+    status.innerText = "Memuatkan topik & tugasan...";
+    runCore('getStudentTopicsAndWork', [courseId],
+      function(res) {
+        cacheStudent.dataByCourse[courseId] = res;
+        renderStudentTopics(res);
+        status.innerText = "";
+      },
+      function(err) {
+        status.innerHTML = '<span style="color:#d93025;">' + escapeHtml(err.message) + '</span>';
+      }
+    );
+  }
+
+  function renderStudentTopics(res) {
+    var selectTopic = document.getElementById('stu-topic-select');
+    selectTopic.innerHTML = '<option value="">-- Sila Pilih Topik --</option>';
+
+    (res.topics || []).forEach(function(t) {
+      var opt = document.createElement('option');
+      opt.value = t.id;
+      opt.innerText = t.name;
+      selectTopic.appendChild(opt);
+    });
+
+    if ((res.assignments || []).some(function(a) { return a.topicId === 'NO_TOPIC'; })) {
+      var optOther = document.createElement('option');
+      optOther.value = 'NO_TOPIC';
+      optOther.innerText = 'Lain-lain (Tanpa Topik)';
+      selectTopic.appendChild(optOther);
+    }
+
+    selectTopic.disabled = false;
+  }
+
+  function onStudentTopicSelected() {
+    var courseId = document.getElementById('stu-course-select').value;
+    var topicId = document.getElementById('stu-topic-select').value;
+    var selectWork = document.getElementById('stu-work-select');
+    var analysisEl = document.getElementById('stu-topic-analysis');
+
+    selectWork.innerHTML = '<option value="">-- Pilih Tugasan --</option>';
+    document.getElementById('btn-hantar-gc').disabled = true;
+    document.getElementById('stu-status-badge').innerHTML = "";
+    document.getElementById('stu-gc-status').innerText = "";
+
+    if (!courseId || !topicId) {
+      selectWork.disabled = true;
+      analysisEl.style.display = "none";
+      return;
+    }
+
+    var allAssignments = (cacheStudent.dataByCourse[courseId] && cacheStudent.dataByCourse[courseId].assignments) || [];
+    var filtered = allAssignments.filter(function(a) { return a.topicId === topicId; });
+
+    if (filtered.length === 0) {
+      selectWork.innerHTML = '<option value="">Tiada tugasan aktif dalam topik ini</option>';
+      selectWork.disabled = true;
+      analysisEl.style.display = "none";
+      return;
+    }
+
+    renderAnalisisTopik(filtered);
+
+    filtered.forEach(function(cw) {
+      var isDone = (cw.state === 'TURNED_IN' || cw.state === 'RETURNED');
+      var opt = document.createElement('option');
+      opt.value = cw.id;
+      opt.dataset.state = cw.state || 'NEW';
+      opt.dataset.link = cw.alternateLink || '';
+      opt.innerText = (isDone ? '✓ ' : '• ') + cw.title;
+      selectWork.appendChild(opt);
+    });
+
+    selectWork.disabled = false;
+  }
+
+  function renderAnalisisTopik(list) {
+    var box = document.getElementById('stu-topic-analysis');
+    var total = list.length;
+    var doneCount = 0;
+    var pendingItems = [];
+
+    list.forEach(function(cw) {
+      if (cw.state === 'TURNED_IN' || cw.state === 'RETURNED') {
+        doneCount++;
+      } else {
+        pendingItems.push(cw);
+      }
+    });
+
+    var pendingCount = pendingItems.length;
+    var pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+    var html =
+      '<div class="analysis-top">' +
+        '<span><i class="fas fa-chart-pie" style="color:var(--primary);"></i> Analisis Penghantaran</span>' +
+        '<span class="analysis-pct">' + pct + '%</span>' +
+      '</div>' +
+      '<div class="progress-track">' +
+        '<div class="progress-fill" style="width:' + pct + '%; background:' + (pct === 100 ? 'var(--success)' : 'var(--primary)') + ';"></div>' +
+      '</div>' +
+      '<div class="analysis-stats">' +
+        '<div class="a-stat"><span class="a-stat-lbl">Jumlah</span><span class="a-stat-val">' + total + '</span></div>' +
+        '<div class="a-stat"><span class="a-stat-lbl">Hantar</span><span class="a-stat-val done">' + doneCount + '</span></div>' +
+        '<div class="a-stat"><span class="a-stat-lbl">Belum</span><span class="a-stat-val ' + (pendingCount > 0 ? 'pending' : '') + '">' + pendingCount + '</span></div>' +
+      '</div>';
+
+    if (pendingCount > 0) {
+      html += '<div class="pending-wrap">' +
+        '<span class="pending-title"><i class="fas fa-clock"></i> Belum Dihantar (klik untuk pilih):</span>' +
+        '<div class="pending-chips">';
+      pendingItems.slice(0, 8).forEach(function(item) {
+        var match = item.title.match(/(?:M|Minggu)\s*0*(\d+)/i);
+        var shortLabel = match ? ('M' + match[1]) : (item.title.length > 10 ? item.title.substring(0, 10) + '…' : item.title);
+        html += '<button type="button" class="pending-chip" title="' + escapeHtml(item.title) + '" onclick="pilihTugasanCepat(\'' + escapeHtml(item.id) + '\')">' + escapeHtml(shortLabel) + '</button>';
+      });
+      if (pendingItems.length > 8) {
+        html += '<span style="font-size:9px; color:var(--muted); align-self:center;">+' + (pendingItems.length - 8) + ' lagi</span>';
+      }
+      html += '</div></div>';
+    } else {
+      html += '<div class="all-done-msg"><i class="fas fa-check-circle"></i> Semua e-RPH lengkap dihantar!</div>';
+    }
+
+    box.innerHTML = html;
+    box.style.display = "block";
+  }
+
+  function pilihTugasanCepat(workId) {
+    var selectWork = document.getElementById('stu-work-select');
+    selectWork.value = workId;
+    onStudentWorkSelected();
+    showToast("Minggu dipilih. Klik butang hijau untuk buka di Classroom.", "info");
+  }
+
+  function onStudentWorkSelected() {
+    var selectWork = document.getElementById('stu-work-select');
+    var badgeEl = document.getElementById('stu-status-badge');
+    var btn = document.getElementById('btn-hantar-gc');
+
+    if (!selectWork.value) {
+      btn.disabled = true;
+      badgeEl.innerHTML = "";
+      return;
+    }
+
+    var opt = selectWork.options[selectWork.selectedIndex];
+    var isDone = (opt.dataset.state === 'TURNED_IN' || opt.dataset.state === 'RETURNED');
+    badgeEl.innerHTML = isDone
+      ? '<span class="status-pill pill-done"><i class="fas fa-check-circle"></i> Sudah Dihantar</span>'
+      : '<span class="status-pill pill-pending"><i class="fas fa-clock"></i> Belum Dihantar</span>';
+    btn.disabled = false;
+  }
+
+  function prosesHantarERPH() {
+    var selectWork = document.getElementById('stu-work-select');
+    if (!selectWork.value) return showToast("Sila pilih minggu atau tugasan dahulu.", "warning");
+
+    var opt = selectWork.options[selectWork.selectedIndex];
+    var link = opt.dataset.link;
+    if (!link) return showToast("Pautan tugasan Google Classroom tidak ditemui.", "error");
+
+    if (currentSheetUrl) {
+      copyRawText(currentSheetUrl);
+      showToast("Pautan fail e-RPH disalin. Membuka Google Classroom...", "success");
+    } else {
+      showToast("Membuka tugasan di Google Classroom...", "info");
+    }
+
+    window.open(link, '_blank');
+  }
+
+  /* ================= TAB INFO & GC: ADMIN CLASSROOM ================= */
+  function muatSenaraiKelasAdmin(forceReload) {
+    var selectKelas = document.getElementById('gc-course-select');
+    var status = document.getElementById('gc-status');
+    if (forceReload) {
+      cacheAdmin.coursesLoaded = false;
+      cacheAdmin.topicsByCourse = {};
+      document.getElementById('gc-topic-select').disabled = true;
+      document.getElementById('btn-jana-gc').disabled = true;
+    }
+    status.innerText = "Memuatkan kelas...";
+
+    runCore('getTeacherCourses', [],
+      function(courses) {
+        selectKelas.innerHTML = '<option value="">-- Sila Pilih Kelas --</option>';
+        if (!courses || courses.length === 0) {
+          status.innerText = "Tiada kelas aktif ditemui (peranan Guru).";
+          return;
+        }
+        courses.forEach(function(c) {
+          var opt = document.createElement('option');
+          opt.value = c.id;
+          opt.innerText = c.name;
+          selectKelas.appendChild(opt);
+        });
+        cacheAdmin.coursesLoaded = true;
+        status.innerText = "";
+      },
+      function(err) {
+        status.innerHTML = '<span style="color:#d93025;">Ralat: ' + escapeHtml(err.message) + '</span>';
+      }
+    );
+  }
+
+  function onCourseSelected() {
+    var courseId = document.getElementById('gc-course-select').value;
+    var selectTopic = document.getElementById('gc-topic-select');
+    var btnJana = document.getElementById('btn-jana-gc');
+
+    if (!courseId) {
+      selectTopic.disabled = true;
+      btnJana.disabled = true;
+      return;
+    }
+
+    selectTopic.disabled = false;
+    btnJana.disabled = false;
+
+    if (cacheAdmin.topicsByCourse[courseId]) {
+      renderAdminTopics(cacheAdmin.topicsByCourse[courseId]);
+      return;
+    }
+
+    runCore('getClassroomTopics', [courseId],
+      function(topics) {
+        cacheAdmin.topicsByCourse[courseId] = topics || [];
+        renderAdminTopics(cacheAdmin.topicsByCourse[courseId]);
+      },
+      function(err) {
+        showToast("Gagal muat topik: " + err.message, "error");
+      }
+    );
+  }
+
+  function renderAdminTopics(topics) {
+    var selectTopic = document.getElementById('gc-topic-select');
+    selectTopic.innerHTML = '<option value="">-- Tanpa Topik --</option><option value="NEW">+ Bina Topik Baharu</option>';
+    topics.forEach(function(t) {
+      var opt = document.createElement('option');
+      opt.value = t.id;
+      opt.innerText = t.name;
+      selectTopic.appendChild(opt);
+    });
+    toggleNewTopicInput();
+  }
+
+  function toggleNewTopicInput() {
+    document.getElementById('gc-new-topic-wrap').style.display =
+      document.getElementById('gc-topic-select').value === 'NEW' ? 'block' : 'none';
+  }
+
+  function prosesJanaGC() {
+    var courseId = document.getElementById('gc-course-select').value;
+    var topicOption = document.getElementById('gc-topic-select').value;
+    var newTopicName = document.getElementById('gc-new-topic-name').value.trim();
+    var status = document.getElementById('gc-status');
+
+    if (!courseId) return showToast("Sila pilih kelas dahulu.", "warning");
+    if (topicOption === 'NEW' && !newTopicName) return showToast("Sila masukkan nama topik baharu.", "warning");
+
+    document.getElementById('btn-jana-gc').disabled = true;
+    showLoader("Menjana tugasan setahun...");
+
+    runCore('janaAssignmentSetahun', [courseId, topicOption, newTopicName],
+      function(res) {
+        hideLoader();
+        document.getElementById('btn-jana-gc').disabled = false;
+        status.innerText = res;
+        showToast("Penjanaan tugasan selesai!", "success");
+        if (topicOption === 'NEW') delete cacheAdmin.topicsByCourse[courseId];
+      },
+      function(err) {
+        hideLoader();
+        document.getElementById('btn-jana-gc').disabled = false;
+        status.innerHTML = '<span style="color:#d93025;">Ralat: ' + escapeHtml(err.message) + '</span>';
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  /* ================= TAB ALATAN ================= */
+  function runPadamTerpilih() {
+    var selected = getCheckedValues('rph-del-chk');
+    if (selected.length === 0) return showToast("Pilih sekurang-kurangnya satu RPH.", "warning");
+
+    var jenisPadam = document.getElementById('jenisPadam').value;
+    showConfirm(
+      "Padam Kandungan RPH?",
+      "Data bagi " + selected.length + " slot RPH yang dipilih akan dikosongkan.",
+      function() {
+        showLoader("Memadam RPH...");
+        runCore('padamRPHKhas', [selected, jenisPadam],
+          function(kiraan) {
+            hideLoader();
+            showToast("Berjaya memadam " + kiraan + " slot RPH.", "success");
+            refreshScan();
+          },
+          function(err) {
+            hideLoader();
+            showToast("Gagal memadam: " + err.message, "error");
+          }
+        );
+      }
+    );
+  }
+
+  function runAutoHideWithTick() {
+    document.getElementById('toggleTS25').checked = false;
+    var btn = document.getElementById('btnAutoHide');
+    var icon = document.getElementById('iconHide');
+    btn.disabled = true;
+    icon.className = "fas fa-spinner fa-spin";
+
+    runCore('autoKesanDanHideHarian', [],
+      function(msg) {
+        btn.disabled = false;
+        icon.className = "fas fa-check";
+        showToast(msg || "RPH kosong disembunyikan.", "success");
+        setTimeout(function() { icon.className = "fas fa-eye-slash"; }, 2500);
+      },
+      function(err) {
+        btn.disabled = false;
+        icon.className = "fas fa-eye-slash";
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function runPaparSemua() {
+    document.getElementById('toggleTS25').checked = false;
+    showLoader("Memaparkan semua RPH...");
+    runCore('paparSemua7Hari', [],
+      function(msg) {
+        hideLoader();
+        showToast(msg || "Semua RPH dipaparkan.", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function runAlignmentRPH(jenis) {
+    showLoader("Menyusun jajaran...");
+    runCore(jenis, [],
+      function(msg) {
+        hideLoader();
+        showToast(msg || "Jajaran dikemas kini.", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function runToggleTS25() {
+    var tindakan = document.getElementById('toggleTS25').checked ? "papar" : "sembunyi";
+    showLoader("Mengemas kini TS25...");
+    runCore('kawalanTS25', [tindakan],
+      function(msg) {
+        hideLoader();
+        showToast(msg || "TS25 dikemas kini.", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function runScriptWithLoader(funcName, label) {
+    showLoader(label || "Memproses...");
+    runCore(funcName, [],
+      function() {
+        hideLoader();
+        showToast("Proses selesai.", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat: " + err.message, "error");
+      }
+    );
+  }
+
+  function runScriptQuiet(funcName) {
+    runCore(funcName, [], null, function(err) {
+      showToast("Ralat: " + err.message, "error");
+    });
+  }
+
+  /* ================= TAB CETAK ================= */
+  function runCetak() {
+    var selected = getCheckedValues('rph-cetak-chk');
+    if (selected.length === 0) return showToast("Sila tandakan RPH untuk dimuat turun.", "warning");
+
+    showLoader("Menjana dokumen PDF...");
+    runCore('janaCetakanPDF', [selected],
+      function(base64Data) {
+        hideLoader();
+        var byteChars = atob(base64Data);
+        var byteNumbers = new Array(byteChars.length);
+        for (var i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+        var blob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
+        var url = window.URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = "eRPH.pdf";
+        link.click();
+        setTimeout(function() { window.URL.revokeObjectURL(url); }, 1000);
+        showToast("PDF e-RPH berjaya dimuat turun!", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Ralat PDF: " + err.message, "error");
+      }
+    );
+  }
+
+  /* ================= MULA APLIKASI ================= */
+  window.onload = function() {
+    refreshScan();
+    semakVersi(false);
+    runCore('getCurrentSheetUrl', [], function(url) {
+      currentSheetUrl = url || "";
+    });
+  };
+</script>
+</body>
+</html>
