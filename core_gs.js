@@ -642,7 +642,9 @@ const MASTER_TEMPLATE_ID = "1eDtrypcDM9LCfQmGdm22XS_OFZlde9FROkskuoD4gys";
  *     - Tidak memadam teks/isi RPH yang telah ditaip oleh guru.
  */
 function AutoBaikiSemua8RPH_Menengah_Final() {
-  if (!MASTER_TEMPLATE_ID || MASTER_TEMPLATE_ID === "1eDtrypcDM9LCfQmGdm22XS_OFZlde9FROkskuoD4gys") {
+if (!MASTER_TEMPLATE_ID) {
+  throw new Error("ID Mastercopy belum ditetapkan dalam core_gs.js (MASTER_TEMPLATE_ID).");
+}
     throw new Error("ID Mastercopy belum ditetapkan dalam core_gs.js (MASTER_TEMPLATE_ID).");
   }
 
