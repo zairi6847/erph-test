@@ -236,6 +236,40 @@
       line-height: 1.4;
     }
 
+    /* NOTA KUNCI LANGKAH 2 */
+    .lock-hint {
+      margin-top: 5px;
+      font-size: 9.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .bypass-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .bypass-link:hover { color: var(--primary-dark); }
+
+    .ready-file-banner {
+      display: none;
+      margin-bottom: 7px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success-dark);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
     /* SENARAI CHECKLIST */
     .scroll-box {
       max-height: 150px;
@@ -940,14 +974,27 @@
       </div>
     </div>
 
-    <!-- ================= TAB 2: HANTAR eRPH (RINGKAS & KEMAS) ================= -->
+    <!-- ================= TAB 2: HANTAR eRPH (LANGKAH 1 SALIN -> LANGKAH 2 HANTAR) ================= -->
     <div id="tab-info" class="tab-pane">
 
-      <!-- 1. PENGHANTARAN e-RPH -->
-      <div class="card card-compact" id="card-hantar-gc">
-        <button type="button" class="btn btn-success" style="margin-top:0;" onclick="toggleStudentGCPanel()">
-          <i class="fas fa-cloud-upload-alt"></i> Penghantaran e-RPH
+      <!-- LANGKAH 1: SALIN FAIL DAHULU (DI ATAS) -->
+      <div class="card card-compact" id="card-salin-fail">
+        <button type="button" id="btnSalinFailUtama" class="btn btn-primary" style="margin-top:0;" onclick="bukaModalSalinanBaharu()">
+          <i class="fas fa-copy"></i> 1. Bina Salinan Minggu Baharu
         </button>
+        <div id="boxHasilSalinan" class="copy-result-box"></div>
+      </div>
+
+      <!-- LANGKAH 2: PENGHANTARAN e-RPH (TERBUKA SELEPAS BERJAYA SALIN) -->
+      <div class="card card-compact" id="card-hantar-gc">
+        <button type="button" id="btnBukaHantarGC" class="btn btn-success" style="margin-top:0;" onclick="toggleStudentGCPanel()" disabled>
+          <i class="fas fa-lock"></i> 2. Penghantaran e-RPH
+        </button>
+
+        <div id="notaKunciHantar" class="lock-hint">
+          Salin fail dahulu di Langkah 1 untuk menghantar e-RPH.<br>
+          <button type="button" class="bypass-link" onclick="bukaKunciPenghantaran_(true, true)">Sudah salin sebelum ini? Buka terus</button>
+        </div>
 
         <div id="student-gc-panel" class="collapsible-panel">
           <div class="panel-top">
@@ -956,6 +1003,8 @@
               <i class="fas fa-sync-alt"></i>
             </button>
           </div>
+
+          <div id="infoFailDisalinGC" class="ready-file-banner"></div>
 
           <div class="field-group">
             <label class="field-label" for="stu-course-select">1. Pilih Kelas:</label>
@@ -986,14 +1035,6 @@
 
           <div id="stu-gc-status" class="status-box"></div>
         </div>
-      </div>
-
-      <!-- 2. BINA SALINAN MINGGU BAHARU (KLIK TERUS KELUAR POP-UP ARAHAN) -->
-      <div class="card card-compact">
-        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="bukaModalSalinanBaharu()">
-          <i class="fas fa-copy"></i> Bina Salinan Minggu Baharu
-        </button>
-        <div id="boxHasilSalinan" class="copy-result-box"></div>
       </div>
 
       <!-- 3. ANALISA PENGHANTARAN SEMASA -->
@@ -1258,7 +1299,7 @@
 
     <div class="field-group">
       <label class="field-label" for="inpNamaSalinanBaharu">1. Sila namakan fail baharu untuk Make a Copy:</label>
-      <input type="text" id="inpNamaSalinanBaharu" class="form-control" placeholder="Contoh: e-RPH Minggu 13">
+      <input type="text" id="inpNamaSalinanBaharu" class="form-control" placeholder="Contoh: e-RPH Minggu 43">
     </div>
 
     <div class="field-group" style="margin-bottom:6px;">
@@ -1341,6 +1382,10 @@
   var currentFileName = "";
   var fileInfoLoaded = false;
   var modalSetujuLokasi = true;
+  var sudahSalinFail = false;
+  var activeSubmitUrl = "";
+  var activeSubmitFileName = "";
+  var pendingQuickWorkId = "";
   var currentSheetUrl = "";
   var confirmCallback = null;
 
@@ -1613,7 +1658,7 @@
     );
   }
 
-  /* ================= TAB HANTAR eRPH: ACCORDION & MODAL MAKE A COPY ================= */
+  /* ================= TAB HANTAR eRPH: ALIRAN LANGKAH 1 -> LANGKAH 2 ================= */
   function tutupSemuaPanelHantar_(kecualiId) {
     ['student-gc-panel', 'gc-panel'].forEach(function(id) {
       if (id !== kecualiId) {
@@ -1623,7 +1668,37 @@
     });
   }
 
+  function bukaKunciPenghantaran_(autoOpenPanel, isManualBypass) {
+    sudahSalinFail = true;
+    var btn = document.getElementById('btnBukaHantarGC');
+    var hint = document.getElementById('notaKunciHantar');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> 2. Penghantaran e-RPH';
+    if (hint) hint.style.display = 'none';
+
+    var infoBanner = document.getElementById('infoFailDisalinGC');
+    if (activeSubmitFileName && !isManualBypass) {
+      infoBanner.innerHTML = '<i class="fas fa-check-circle"></i> Sedia dihantar: <b>' + escapeHtml(activeSubmitFileName) + '</b>';
+      infoBanner.style.display = 'block';
+    } else {
+      infoBanner.style.display = 'none';
+    }
+
+    if (autoOpenPanel) {
+      tutupSemuaPanelHantar_('student-gc-panel');
+      document.getElementById('student-gc-panel').style.display = 'block';
+      if (!cacheStudent.coursesLoaded) inisialisasiTabHantar(false);
+      var cardGC = document.getElementById('card-hantar-gc');
+      if (cardGC && cardGC.scrollIntoView) cardGC.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
   function toggleStudentGCPanel() {
+    if (!sudahSalinFail) {
+      showToast("Sila salin fail dahulu di Langkah 1.", "warning");
+      bukaModalSalinanBaharu();
+      return;
+    }
     var stuPanel = document.getElementById('student-gc-panel');
     var opening = (stuPanel.style.display === 'none' || stuPanel.style.display === '');
     tutupSemuaPanelHantar_('student-gc-panel');
@@ -1816,17 +1891,34 @@
           url: res.folderUrl,
           isClassroom: Boolean(res.isClassroom)
         };
+        activeSubmitUrl = res.fileUrl || currentSheetUrl;
+        activeSubmitFileName = res.fileName || "";
+
+        var btnSalin = document.getElementById('btnSalinFailUtama');
+        btnSalin.innerHTML = '<i class="fas fa-check-circle"></i> 1. Salinan Siap (Salin Lagi)';
 
         var box = document.getElementById('boxHasilSalinan');
         box.innerHTML =
-          '<strong><i class="fas fa-check-circle"></i> Salinan Baharu Siap</strong><br>' +
+          '<strong><i class="fas fa-check-circle"></i> Salinan Berjaya Dibina</strong><br>' +
           'Fail: ' + escapeHtml(res.fileName) + '<br>' +
           'Lokasi: ' + escapeHtml(res.pathLabel || res.folderName) + '<br>' +
           '<a href="' + escapeHtml(res.fileUrl) + '" target="_blank">' +
             '<i class="fas fa-arrow-up-right-from-square"></i> Buka Fail Baharu' +
           '</a>';
         box.style.display = 'block';
-        showToast("Fail baharu siap disimpan di " + (res.pathLabel || res.folderName) + "!", "success");
+
+        // Buka kunci & paparkan terus Langkah 2: Penghantaran e-RPH
+        bukaKunciPenghantaran_(true, false);
+
+        if (pendingQuickWorkId) {
+          var selectWork = document.getElementById('stu-work-select');
+          selectWork.value = pendingQuickWorkId;
+          onStudentWorkSelected();
+          pendingQuickWorkId = "";
+          showToast("Salinan siap! Terus klik butang hijau untuk hantar ke Classroom.", "success");
+        } else {
+          showToast("Salinan siap! Kini anda boleh hantar e-RPH di Langkah 2.", "success");
+        }
       },
       function(err) {
         hideLoader();
@@ -2119,6 +2211,12 @@
   }
 
   function pilihTugasanCepat(workId) {
+    if (!sudahSalinFail) {
+      pendingQuickWorkId = workId;
+      showToast("Sila salin fail dahulu di Langkah 1 sebelum menghantar.", "warning");
+      bukaModalSalinanBaharu();
+      return;
+    }
     tutupSemuaPanelHantar_('student-gc-panel');
     document.getElementById('student-gc-panel').style.display = 'block';
     var selectWork = document.getElementById('stu-work-select');
@@ -2156,9 +2254,15 @@
     var link = opt.dataset.link;
     if (!link) return showToast("Pautan tugasan Google Classroom tidak ditemui.", "error");
 
-    if (currentSheetUrl) {
-      copyRawText(currentSheetUrl);
-      showToast("Pautan fail e-RPH disalin. Membuka Google Classroom...", "success");
+    var urlUntukHantar = activeSubmitUrl || currentSheetUrl;
+    if (urlUntukHantar) {
+      copyRawText(urlUntukHantar);
+      showToast(
+        activeSubmitFileName
+          ? ("Pautan salinan '" + activeSubmitFileName + "' disalin. Membuka Classroom...")
+          : "Pautan fail e-RPH disalin. Membuka Google Classroom...",
+        "success"
+      );
     } else {
       showToast("Membuka tugasan di Google Classroom...", "info");
     }
