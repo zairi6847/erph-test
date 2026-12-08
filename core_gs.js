@@ -632,7 +632,7 @@ PENUTUP:
 }
 
 /**
- * 10. BAIK PULIH PENUH TAPAK RPH (MERGE CELL + FORMULA + DROPDOWN)
+ * 10. BAIK PULIH PENUH TAPAK RPH (FORMAT GARISAN + MERGE CELL + FORMULA + DROPDOWN)
  *     - Tidak memadam teks/isi RPH yang telah ditaip oleh guru.
  */
 function AutoBaikiSemua8RPH_Menengah_Final() {
@@ -641,6 +641,7 @@ function AutoBaikiSemua8RPH_Menengah_Final() {
   }
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var activeSheetBefore = ss.getActiveSheet();
   var masterSS;
   try {
     masterSS = SpreadsheetApp.openById(MASTER_TEMPLATE_ID);
@@ -703,154 +704,180 @@ function AutoBaikiSemua8RPH_Menengah_Final() {
   var jumlahMergeDibaiki = 0;
   var jumlahFormulaDibaiki = 0;
 
-  senaraiHari.forEach(function(hari) {
-    var sheet = ss.getSheetByName(hari);
-    if (!sheet) return;
-    kiraanSheet++;
+  // Salin 1 helaian Mastercopy sementara (tersembunyi) untuk menyalin format garisan/warna/fon/merge melalui PASTE_FORMAT
+  var tempFormatSheet = null;
+  try {
+    tempFormatSheet = fallbackMasterSheet.copyTo(ss);
+    tempFormatSheet.hideSheet();
 
-    var exactMaster = masterSS.getSheetByName(hari);
-    var isExactDay = Boolean(exactMaster);
-    var masterSheet = exactMaster || fallbackMasterSheet;
-
-    var targetMaxRow = Math.min(masterSheet.getMaxRows(), 254);
-    if (sheet.getMaxRows() < targetMaxRow) {
-      sheet.insertRowsAfter(sheet.getMaxRows(), targetMaxRow - sheet.getMaxRows());
-    }
-
-    var startRow = isExactDay ? 1 : 7;
-    var rowCount = targetMaxRow - startRow + 1;
-
-    // A. BAIK PULIH MERGE CELL PAPARAN RPH (KOLUM A:L)
-    var masterVisRange = masterSheet.getRange(startRow, 1, rowCount, 12);
-    var userVisRange = sheet.getRange(startRow, 1, rowCount, 12);
-
-    var masterMerges = masterVisRange.getMergedRanges();
-    var userMerges = userVisRange.getMergedRanges();
-
+    var formatMaxRow = Math.min(tempFormatSheet.getMaxRows(), 254);
+    var tempFormatRange = tempFormatSheet.getRange(1, 1, formatMaxRow, 12);
+    var masterFormatMerges = tempFormatRange.getMergedRanges();
     var masterMergeMap = {};
-    masterMerges.forEach(function(m) { masterMergeMap[m.getA1Notation()] = true; });
+    masterFormatMerges.forEach(function(m) { masterMergeMap[m.getA1Notation()] = true; });
 
-    var userMergeMap = {};
-    userMerges.forEach(function(m) {
-      var a1 = m.getA1Notation();
-      userMergeMap[a1] = true;
-      if (!masterMergeMap[a1]) {
-        m.breakApart();
-        jumlahMergeDibaiki++;
+    senaraiHari.forEach(function(hari) {
+      var sheet = ss.getSheetByName(hari);
+      if (!sheet) return;
+      kiraanSheet++;
+
+      var exactMaster = masterSS.getSheetByName(hari);
+      var isExactDay = Boolean(exactMaster);
+      var masterSheet = exactMaster || fallbackMasterSheet;
+
+      var targetMaxRow = Math.min(masterSheet.getMaxRows(), formatMaxRow);
+      if (sheet.getMaxRows() < targetMaxRow) {
+        sheet.insertRowsAfter(sheet.getMaxRows(), targetMaxRow - sheet.getMaxRows());
       }
-    });
 
-    masterMerges.forEach(function(m) {
-      var a1 = m.getA1Notation();
-      if (!userMergeMap[a1]) {
-        try {
-          sheet.getRange(a1).merge();
+      // Kesan jika helaian ini sedang menggunakan jajaran kanan (Jawi / Arab)
+      var isJawiRight = (sheet.getRange("B7").getHorizontalAlignment() === "right");
+
+      // A. BAIK PULIH FORMAT GARISAN, WARNA, FON & MERGE CELL (KOLUM A:L) TANPA PADAM ISI GURU
+      var userFullVisRange = sheet.getRange(1, 1, targetMaxRow, 12);
+      var userMerges = userFullVisRange.getMergedRanges();
+      var userMergeMap = {};
+
+      // Leraikan merge yang rosak dahulu supaya PASTE_FORMAT tidak bertindih
+      userMerges.forEach(function(m) {
+        var a1 = m.getA1Notation();
+        userMergeMap[a1] = true;
+        if (!masterMergeMap[a1]) {
+          m.breakApart();
           jumlahMergeDibaiki++;
-        } catch (e) {}
-      }
-    });
-
-    // B. BAIK PULIH FORMULA PAPARAN RPH (KOLUM A:L) TANPA PADAM ISI GURU
-    var masterVisForms = masterVisRange.getFormulas();
-    var userVisForms = userVisRange.getFormulas();
-
-    for (var r = 0; r < rowCount; r++) {
-      var c = 0;
-      while (c < 12) {
-        if (masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
-          var runStart = c;
-          var runForms = [];
-          while (c < 12 && masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
-            runForms.push(masterVisForms[r][c]);
-            c++;
-          }
-          sheet.getRange(startRow + r, runStart + 1, 1, runForms.length).setFormulas([runForms]);
-          jumlahFormulaDibaiki += runForms.length;
-        } else {
-          c++;
         }
-      }
-    }
-
-    // C. BAIK PULIH FORMULA KOLUM PEMBANTU DROPDOWN (KOLUM M HINGGA FJ)
-    var maxCol = Math.min(sheet.getMaxColumns(), masterSheet.getMaxColumns());
-    if (maxCol >= 13) {
-      var helperWidth = maxCol - 12;
-      var masterHelpRange = masterSheet.getRange(startRow, 13, rowCount, helperWidth);
-      var userHelpRange = sheet.getRange(startRow, 13, rowCount, helperWidth);
-
-      var mHelpForms = masterHelpRange.getFormulas();
-      var uHelpForms = userHelpRange.getFormulas();
-      var uHelpDisp = userHelpRange.getDisplayValues();
-
-      for (var colIdx = 0; colIdx < helperWidth; colIdx++) {
-        var firstFormulaRow = -1;
-        var perluBaikiKolum = false;
-
-        for (var rr = 0; rr < rowCount; rr++) {
-          var mf = mHelpForms[rr][colIdx];
-          var uf = uHelpForms[rr][colIdx];
-          if (mf && firstFormulaRow === -1) firstFormulaRow = rr;
-          if (mf !== uf) perluBaikiKolum = true;
-          if (uHelpDisp[rr][colIdx] === "#REF!" || uHelpDisp[rr][colIdx] === "#NAME?") {
-            perluBaikiKolum = true;
-          }
-        }
-
-        if (firstFormulaRow !== -1 && perluBaikiKolum) {
-          var colNum = 13 + colIdx;
-          var patchStartRow = startRow + firstFormulaRow;
-          var patchCount = rowCount - firstFormulaRow;
-          var colForms2D = [];
-
-          for (var rp = firstFormulaRow; rp < rowCount; rp++) {
-            colForms2D.push([mHelpForms[rp][colIdx]]);
-            if (mHelpForms[rp][colIdx]) jumlahFormulaDibaiki++;
-          }
-
-          var colRange = sheet.getRange(patchStartRow, colNum, patchCount, 1);
-          colRange.clearContent();
-          colRange.setFormulas(colForms2D);
-        }
-      }
-    }
-
-    // D. BAIK PULIH DROPDOWN (DATA VALIDATION B7:I254 SECARA BATCH)
-    if (sheet.getMaxRows() >= 254) {
-      var dvRange = sheet.getRange(7, 2, 248, 8);
-      var validations = dvRange.getDataValidations();
-      var ruleCache = {};
-
-      RPHConfig.forEach(function(rph) {
-        mapping.forEach(function(item) {
-          var actualRow = rph.startRow + (item.row - 7);
-          var rowIdx = actualRow - 7;
-          if (rowIdx < 0 || rowIdx >= 248) return;
-
-          targetColOffsets.forEach(function(colObj) {
-            var srcIdx = item.src[colObj.key];
-            var sourceColName = rph.sourceCols[srcIdx];
-            if (!sourceColName) return;
-
-            if (!ruleCache[sourceColName]) {
-              var rangeSource = sheet.getRange(sourceColName + "6:" + sourceColName);
-              ruleCache[sourceColName] = SpreadsheetApp.newDataValidation()
-                .requireValueInRange(rangeSource, true)
-                .setAllowInvalid(true)
-                .build();
-            }
-            validations[rowIdx][colObj.offset] = ruleCache[sourceColName];
-          });
-        });
       });
 
-      dvRange.setDataValidations(validations);
-    }
-  });
+      masterFormatMerges.forEach(function(m) {
+        var a1 = m.getA1Notation();
+        if (!userMergeMap[a1]) jumlahMergeDibaiki++;
+      });
 
-  SpreadsheetApp.flush();
-  return "✅ Baik pulih selesai (" + kiraanSheet + " hari): " +
-         jumlahFormulaDibaiki + " formula & " + jumlahMergeDibaiki + " merge cell dipulihkan bersama dropdown.";
+      // Tampal format asal Mastercopy (garisan border, warna latar, fon, wrap & merge cell)
+      tempFormatSheet.getRange(1, 1, targetMaxRow, 12)
+        .copyTo(userFullVisRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+
+      // Kekalkan jajaran kanan bagi subjek Jawi / Arab jika sudah diaktifkan sebelum ini
+      if (isJawiRight && targetMaxRow >= 254) {
+        sheet.getRange("B7:K254").setHorizontalAlignment("right");
+      }
+
+      // B. BAIK PULIH FORMULA PAPARAN RPH (KOLUM A:L) TANPA PADAM ISI GURU
+      var startRow = isExactDay ? 1 : 7;
+      var rowCount = targetMaxRow - startRow + 1;
+      var masterVisRange = masterSheet.getRange(startRow, 1, rowCount, 12);
+      var userVisRange = sheet.getRange(startRow, 1, rowCount, 12);
+
+      var masterVisForms = masterVisRange.getFormulas();
+      var userVisForms = userVisRange.getFormulas();
+
+      for (var r = 0; r < rowCount; r++) {
+        var c = 0;
+        while (c < 12) {
+          if (masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
+            var runStart = c;
+            var runForms = [];
+            while (c < 12 && masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
+              runForms.push(masterVisForms[r][c]);
+              c++;
+            }
+            sheet.getRange(startRow + r, runStart + 1, 1, runForms.length).setFormulas([runForms]);
+            jumlahFormulaDibaiki += runForms.length;
+          } else {
+            c++;
+          }
+        }
+      }
+
+      // C. BAIK PULIH FORMULA KOLUM PEMBANTU DROPDOWN (KOLUM M HINGGA FJ)
+      var maxCol = Math.min(sheet.getMaxColumns(), masterSheet.getMaxColumns());
+      if (maxCol >= 13) {
+        var helperWidth = maxCol - 12;
+        var masterHelpRange = masterSheet.getRange(startRow, 13, rowCount, helperWidth);
+        var userHelpRange = sheet.getRange(startRow, 13, rowCount, helperWidth);
+
+        var mHelpForms = masterHelpRange.getFormulas();
+        var uHelpForms = userHelpRange.getFormulas();
+        var uHelpDisp = userHelpRange.getDisplayValues();
+
+        for (var colIdx = 0; colIdx < helperWidth; colIdx++) {
+          var firstFormulaRow = -1;
+          var perluBaikiKolum = false;
+
+          for (var rr = 0; rr < rowCount; rr++) {
+            var mf = mHelpForms[rr][colIdx];
+            var uf = uHelpForms[rr][colIdx];
+            if (mf && firstFormulaRow === -1) firstFormulaRow = rr;
+            if (mf !== uf) perluBaikiKolum = true;
+            if (uHelpDisp[rr][colIdx] === "#REF!" || uHelpDisp[rr][colIdx] === "#NAME?") {
+              perluBaikiKolum = true;
+            }
+          }
+
+          if (firstFormulaRow !== -1 && perluBaikiKolum) {
+            var colNum = 13 + colIdx;
+            var patchStartRow = startRow + firstFormulaRow;
+            var patchCount = rowCount - firstFormulaRow;
+            var colForms2D = [];
+
+            for (var rp = firstFormulaRow; rp < rowCount; rp++) {
+              colForms2D.push([mHelpForms[rp][colIdx]]);
+              if (mHelpForms[rp][colIdx]) jumlahFormulaDibaiki++;
+            }
+
+            var colRange = sheet.getRange(patchStartRow, colNum, patchCount, 1);
+            colRange.clearContent();
+            colRange.setFormulas(colForms2D);
+          }
+        }
+      }
+
+      // D. BAIK PULIH DROPDOWN (DATA VALIDATION B7:I254 SECARA BATCH)
+      if (sheet.getMaxRows() >= 254) {
+        var dvRange = sheet.getRange(7, 2, 248, 8);
+        var validations = dvRange.getDataValidations();
+        var ruleCache = {};
+
+        RPHConfig.forEach(function(rph) {
+          mapping.forEach(function(item) {
+            var actualRow = rph.startRow + (item.row - 7);
+            var rowIdx = actualRow - 7;
+            if (rowIdx < 0 || rowIdx >= 248) return;
+
+            targetColOffsets.forEach(function(colObj) {
+              var srcIdx = item.src[colObj.key];
+              var sourceColName = rph.sourceCols[srcIdx];
+              if (!sourceColName) return;
+
+              if (!ruleCache[sourceColName]) {
+                var rangeSource = sheet.getRange(sourceColName + "6:" + sourceColName);
+                ruleCache[sourceColName] = SpreadsheetApp.newDataValidation()
+                  .requireValueInRange(rangeSource, true)
+                  .setAllowInvalid(true)
+                  .build();
+              }
+              validations[rowIdx][colObj.offset] = ruleCache[sourceColName];
+            });
+          });
+        });
+
+        dvRange.setDataValidations(validations);
+      }
+    });
+
+    SpreadsheetApp.flush();
+  } finally {
+    // Padam helaian rujukan sementara & kembali ke tab asal guru
+    if (tempFormatSheet) {
+      try { ss.deleteSheet(tempFormatSheet); } catch (e) {}
+    }
+    if (activeSheetBefore) {
+      try { activeSheetBefore.activate(); } catch (e) {}
+    }
+  }
+
+  return "✅ Baik pulih selesai (" + kiraanSheet + " hari): format garisan, " +
+         jumlahMergeDibaiki + " merge cell, " + jumlahFormulaDibaiki + " formula & dropdown dipulihkan.";
 }
 
 function generateKumpA() {
