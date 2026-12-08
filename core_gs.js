@@ -632,10 +632,34 @@ PENUTUP:
 /**
  * 10. BAIK PULIH DROPDOWN & KUMPULAN A/B
  */
+/**
+ * ID FAIL MASTERCOPY ASAL (WAJIB DIISI - KONGSI SEBAGAI 'ANYONE WITH THE LINK: VIEWER')
+ */
+const MASTER_TEMPLATE_ID = "MASUKKAN_ID_MASTERCOPY_DI_SINI";
+
+/**
+ * 10. BAIK PULIH PENUH TAPAK RPH (MERGE CELL + FORMULA + DROPDOWN)
+ *     - Tidak memadam teks/isi RPH yang telah ditaip oleh guru.
+ */
 function AutoBaikiSemua8RPH_Menengah_Final() {
+  if (!MASTER_TEMPLATE_ID || MASTER_TEMPLATE_ID === "1eDtrypcDM9LCfQmGdm22XS_OFZlde9FROkskuoD4gys") {
+    throw new Error("ID Mastercopy belum ditetapkan dalam core_gs.js (MASTER_TEMPLATE_ID).");
+  }
+
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let masterSS;
+  try {
+    masterSS = SpreadsheetApp.openById(MASTER_TEMPLATE_ID);
+  } catch (e) {
+    throw new Error("Gagal membuka fail Mastercopy. Pastikan ID tepat dan dikongsi sebagai Viewer. (" + e.message + ")");
+  }
+
   const senaraiHari = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"];
-  const targetCols = ["B", "E", "I"];
+  const targetColOffsets = [
+    { key: "B", offset: 0 },
+    { key: "E", offset: 3 },
+    { key: "I", offset: 7 }
+  ];
 
   const RPHConfig = [
     { startRow: 7,   sourceCols: ["P","Q","R","S","T","U","V","W","X","Y","Z","AA","AB","AC","AD","AE","AF","AG"] },
@@ -648,60 +672,205 @@ function AutoBaikiSemua8RPH_Menengah_Final() {
     { startRow: 224, sourceCols: ["ES","ET","EU","EV","EW","EX","EY","EZ","FA","FB","FC","FD","FE","FF","FG","FH","FI","FJ"] }
   ];
 
+  const mapping = [
+    { row: 9,  src: { B: 0,  E: 0,  I: 0  } },
+    { row: 10, src: { B: 8,  E: 8,  I: 8  } },
+    { row: 11, src: { B: 9,  E: 9,  I: 9  } },
+    { row: 13, src: { B: 1,  E: 1,  I: 1  } },
+    { row: 14, src: { B: 2,  E: 3,  I: 4  } },
+    { row: 15, src: { B: 2,  E: 3,  I: 4  } },
+    { row: 16, src: { B: 5,  E: 6,  I: 7  } },
+    { row: 17, src: { B: 5,  E: 6,  I: 7  } },
+    { row: 18, src: { B: 5,  E: 6,  I: 7  } },
+    { row: 19, src: { B: 10, E: 10, I: 10 } },
+    { row: 20, src: { B: 11, E: 11, I: 11 } },
+    { row: 22, src: { B: 12, E: 12, I: 12 } },
+    { row: 23, src: { B: 13, E: 13, I: 13 } },
+    { row: 24, src: { B: 14, E: 14, I: 14 } },
+    { row: 25, src: { B: 15, E: 15, I: 15 } },
+    { row: 29, src: { B: 16, E: 16, I: 16 } },
+    { row: 30, src: { B: 17, E: 17, I: 17 } },
+    { row: 31, src: { B: 17, E: 17, I: 17 } }
+  ];
+
+  // Cari tab harian sandaran (fallback) daripada Mastercopy sekiranya guru guna Kumpulan A/B berbeza
+  let fallbackMasterSheet = null;
+  for (let i = 0; i < senaraiHari.length; i++) {
+    const s = masterSS.getSheetByName(senaraiHari[i]);
+    if (s) {
+      fallbackMasterSheet = s;
+      break;
+    }
+  }
+  if (!fallbackMasterSheet) {
+    throw new Error("Tiada helaian harian (AHAD-SABTU) ditemui dalam fail Mastercopy.");
+  }
+
   let kiraanSheet = 0;
+  let jumlahMergeDibaiki = 0;
+  let jumlahFormulaDibaiki = 0;
 
   senaraiHari.forEach(function(hari) {
     const sheet = ss.getSheetByName(hari);
-    if (sheet) {
-      kiraanSheet++;
+    if (!sheet) return;
+    kiraanSheet++;
+
+    const exactMaster = masterSS.getSheetByName(hari);
+    const isExactDay = Boolean(exactMaster);
+    const masterSheet = exactMaster || fallbackMasterSheet;
+
+    // Pastikan bilangan baris sekurang-kurangnya 254 supaya koordinat RPH 1-8 tepat
+    const targetMaxRow = Math.min(masterSheet.getMaxRows(), 254);
+    if (sheet.getMaxRows() < targetMaxRow) {
+      sheet.insertRowsAfter(sheet.getMaxRows(), targetMaxRow - sheet.getMaxRows());
+    }
+
+    // Jika padanan hari tepat, baiki dari baris 1 (termasuk header); jika fallback, baiki badan RPH (baris 7-254)
+    const startRow = isExactDay ? 1 : 7;
+    const rowCount = targetMaxRow - startRow + 1;
+
+    // -------------------------------------------------------------
+    // A. BAIK PULIH MERGE CELL PAPARAN RPH (KOLUM A:L) SECARA PINTAR
+    // -------------------------------------------------------------
+    const masterVisRange = masterSheet.getRange(startRow, 1, rowCount, 12);
+    const userVisRange = sheet.getRange(startRow, 1, rowCount, 12);
+
+    const masterMerges = masterVisRange.getMergedRanges();
+    const userMerges = userVisRange.getMergedRanges();
+
+    const masterMergeMap = {};
+    masterMerges.forEach(function(m) { masterMergeMap[m.getA1Notation()] = true; });
+
+    const userMergeMap = {};
+    userMerges.forEach(function(m) {
+      const a1 = m.getA1Notation();
+      userMergeMap[a1] = true;
+      // Leraikan hanya merge cell yang salah / tidak wujud dalam Mastercopy
+      if (!masterMergeMap[a1]) {
+        m.breakApart();
+        jumlahMergeDibaiki++;
+      }
+    });
+
+    masterMerges.forEach(function(m) {
+      const a1 = m.getA1Notation();
+      // Cantumkan semula hanya merge cell yang hilang / terlerai
+      if (!userMergeMap[a1]) {
+        try {
+          sheet.getRange(a1).merge();
+          jumlahMergeDibaiki++;
+        } catch (e) {}
+      }
+    });
+
+    // -------------------------------------------------------------
+    // B. BAIK PULIH FORMULA PAPARAN RPH (KOLUM A:L) TANPA PADAM ISI GURU
+    // -------------------------------------------------------------
+    const masterVisForms = masterVisRange.getFormulas();
+    const userVisForms = userVisRange.getFormulas();
+
+    for (let r = 0; r < rowCount; r++) {
+      let c = 0;
+      while (c < 12) {
+        if (masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
+          const runStart = c;
+          const runForms = [];
+          while (c < 12 && masterVisForms[r][c] && userVisForms[r][c] !== masterVisForms[r][c]) {
+            runForms.push(masterVisForms[r][c]);
+            c++;
+          }
+          sheet.getRange(startRow + r, runStart + 1, 1, runForms.length).setFormulas([runForms]);
+          jumlahFormulaDibaiki += runForms.length;
+        } else {
+          c++;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------
+    // C. BAIK PULIH FORMULA KOLUM PEMBANTU DROPDOWN (KOLUM M HINGGA FJ)
+    // -------------------------------------------------------------
+    const maxCol = Math.min(sheet.getMaxColumns(), masterSheet.getMaxColumns());
+    if (maxCol >= 13) {
+      const helperWidth = maxCol - 12;
+      const masterHelpRange = masterSheet.getRange(startRow, 13, rowCount, helperWidth);
+      const userHelpRange = sheet.getRange(startRow, 13, rowCount, helperWidth);
+
+      const mHelpForms = masterHelpRange.getFormulas();
+      const uHelpForms = userHelpRange.getFormulas();
+      const uHelpDisp = userHelpRange.getDisplayValues();
+
+      for (let colIdx = 0; colIdx < helperWidth; colIdx++) {
+        let firstFormulaRow = -1;
+        let perluBaikiKolum = false;
+
+        for (let r = 0; r < rowCount; r++) {
+          const mf = mHelpForms[r][colIdx];
+          const uf = uHelpForms[r][colIdx];
+          if (mf && firstFormulaRow === -1) firstFormulaRow = r;
+          if (mf !== uf) perluBaikiKolum = true;
+          if (uHelpDisp[r][colIdx] === "#REF!" || uHelpDisp[r][colIdx] === "#NAME?") {
+            perluBaikiKolum = true;
+          }
+        }
+
+        // Baiki hanya kolum pembantu yang mempunyai formula Mastercopy dan rosak/ralat
+        if (firstFormulaRow !== -1 && perluBaikiKolum) {
+          const colNum = 13 + colIdx;
+          const patchStartRow = startRow + firstFormulaRow;
+          const patchCount = rowCount - firstFormulaRow;
+          const colForms2D = [];
+
+          for (let r = firstFormulaRow; r < rowCount; r++) {
+            colForms2D.push([mHelpForms[r][colIdx]]);
+            if (mHelpForms[r][colIdx]) jumlahFormulaDibaiki++;
+          }
+
+          const colRange = sheet.getRange(patchStartRow, colNum, patchCount, 1);
+          colRange.clearContent();
+          colRange.setFormulas(colForms2D);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------
+    // D. BAIK PULIH DROPDOWN (DATA VALIDATION B7:I254 SECARA BATCH)
+    // -------------------------------------------------------------
+    if (sheet.getMaxRows() >= 254) {
+      const dvRange = sheet.getRange(7, 2, 248, 8); // B7:I254
+      const validations = dvRange.getDataValidations();
+      const ruleCache = {};
+
       RPHConfig.forEach(function(rph) {
-        const mapping = [
-          { row: 9,  src: { B: 0,  E: 0,  I: 0  } },
-          { row: 10, src: { B: 8,  E: 8,  I: 8  } },
-          { row: 11, src: { B: 9,  E: 9,  I: 9  } },
-          { row: 13, src: { B: 1,  E: 1,  I: 1  } },
-          { row: 14, src: { B: 2,  E: 3,  I: 4  } },
-          { row: 15, src: { B: 2,  E: 3,  I: 4  } },
-          { row: 16, src: { B: 5,  E: 6,  I: 7  } },
-          { row: 17, src: { B: 5,  E: 6,  I: 7  } },
-          { row: 18, src: { B: 5,  E: 6,  I: 7  } },
-          { row: 19, src: { B: 10, E: 10, I: 10 } },
-          { row: 20, src: { B: 11, E: 11, I: 11 } },
-          { row: 22, src: { B: 12, E: 12, I: 12 } },
-          { row: 23, src: { B: 13, E: 13, I: 13 } },
-          { row: 24, src: { B: 14, E: 14, I: 14 } },
-          { row: 25, src: { B: 15, E: 15, I: 15 } },
-          { row: 29, src: { B: 16, E: 16, I: 16 } },
-          { row: 30, src: { B: 17, E: 17, I: 17 } },
-          { row: 31, src: { B: 17, E: 17, I: 17 } }
-        ];
-
         mapping.forEach(function(item) {
-          const offset = item.row - 7;
-          const actualRow = rph.startRow + offset;
+          const actualRow = rph.startRow + (item.row - 7);
+          const rowIdx = actualRow - 7;
+          if (rowIdx < 0 || rowIdx >= 248) return;
 
-          targetCols.forEach(function(col) {
-            const srcIdx = item.src[col];
+          targetColOffsets.forEach(function(colObj) {
+            const srcIdx = item.src[colObj.key];
             const sourceColName = rph.sourceCols[srcIdx];
+            if (!sourceColName) return;
 
-            if (sourceColName) {
+            if (!ruleCache[sourceColName]) {
               const rangeSource = sheet.getRange(sourceColName + "6:" + sourceColName);
-              const rule = SpreadsheetApp.newDataValidation()
+              ruleCache[sourceColName] = SpreadsheetApp.newDataValidation()
                 .requireValueInRange(rangeSource, true)
                 .setAllowInvalid(true)
                 .build();
-
-              try {
-                sheet.getRange(col + actualRow).setDataValidation(rule);
-              } catch (e) {}
             }
+            validations[rowIdx][colObj.offset] = ruleCache[sourceColName];
           });
         });
       });
+
+      dvRange.setDataValidations(validations);
     }
   });
 
-  SpreadsheetApp.getUi().alert("✅ Proses baikpulih dropdown selesai untuk " + kiraanSheet + " sheet harian.");
+  SpreadsheetApp.flush();
+  return "✅ Baik pulih selesai (" + kiraanSheet + " hari): " +
+         jumlahFormulaDibaiki + " formula & " + jumlahMergeDibaiki + " merge cell dipulihkan bersama dropdown.";
 }
 
 function generateKumpA() {
