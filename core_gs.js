@@ -1199,40 +1199,48 @@ function binaSalinanMingguSeterusnya(opts) {
   opts = opts || {};
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var fileAsal = DriveApp.getFileById(ss.getId());
-  var namaAsas = String(opts.baseName || ss.getName()).trim() || ss.getName();
 
-  var namaSalinan = '';
-  if (/(minggu\s*)(\d+)/i.test(namaAsas)) {
-    namaSalinan = namaAsas.replace(/(minggu\s*)(\d+)/i, function(_, prefix, numStr) {
-      var nextNum = parseInt(numStr, 10) + 1;
-      var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
-      return prefix + padded;
-    });
-  } else if (/(\b[MW])(\d+)\b/i.test(namaAsas)) {
-    namaSalinan = namaAsas.replace(/(\b[MW])(\d+)\b/i, function(_, prefix, numStr) {
-      var nextNum = parseInt(numStr, 10) + 1;
-      var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
-      return prefix + padded;
-    });
-  } else {
-    namaSalinan = namaAsas + ' - Minggu Seterusnya';
+  // Guna nama tepat yang ditaip pengguna dalam pop-up arahan Make a Copy
+  var namaSalinan = String(opts.exactName || '').trim();
+
+  if (!namaSalinan) {
+    var namaAsas = String(opts.baseName || ss.getName()).trim() || ss.getName();
+    if (/(minggu\s*)(\d+)/i.test(namaAsas)) {
+      namaSalinan = namaAsas.replace(/(minggu\s*)(\d+)/i, function(_, prefix, numStr) {
+        var nextNum = parseInt(numStr, 10) + 1;
+        var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+        return prefix + padded;
+      });
+    } else if (/(\b[MW])(\d+)\b/i.test(namaAsas)) {
+      namaSalinan = namaAsas.replace(/(\b[MW])(\d+)\b/i, function(_, prefix, numStr) {
+        var nextNum = parseInt(numStr, 10) + 1;
+        var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+        return prefix + padded;
+      });
+    } else {
+      namaSalinan = namaAsas + ' - Minggu Seterusnya';
+    }
   }
 
   var folderTujuan;
   var pathLabel = '';
   var targetId = opts.targetFolderId || '';
+  var gcCheck = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
 
   if (targetId && targetId !== '__DEFAULT_CLASSROOM__') {
     folderTujuan = DriveApp.getFolderById(targetId);
     pathLabel = folderTujuan.getName();
-    try {
-      var gcCheck = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
-      if (gcCheck.id === folderTujuan.getId()) pathLabel = gcCheck.pathLabel;
-    } catch (e) {}
+    if (gcCheck.id === folderTujuan.getId()) {
+      pathLabel = gcCheck.pathLabel;
+      PropertiesService.getUserProperties().deleteProperty('ERPH_CUSTOM_FOLDER_ID');
+    } else if (opts.savePreferredFolder) {
+      PropertiesService.getUserProperties().setProperty('ERPH_CUSTOM_FOLDER_ID', folderTujuan.getId());
+    }
   } else {
     var gcFolder = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, true);
     folderTujuan = DriveApp.getFolderById(gcFolder.id);
     pathLabel = gcFolder.pathLabel;
+    PropertiesService.getUserProperties().deleteProperty('ERPH_CUSTOM_FOLDER_ID');
   }
 
   var failBaharu = fileAsal.makeCopy(namaSalinan, folderTujuan);
@@ -1245,7 +1253,8 @@ function binaSalinanMingguSeterusnya(opts) {
     folderId: folderTujuan.getId(),
     folderName: folderTujuan.getName(),
     pathLabel: pathLabel,
-    folderUrl: folderTujuan.getUrl()
+    folderUrl: folderTujuan.getUrl(),
+    isClassroom: (pathLabel.indexOf('Classroom') === 0)
   };
 }
 
