@@ -51,7 +51,7 @@
       width: 100%;
     }
 
-    /* HEADER BAR BIRU ASAL + LENCANA VERSI */
+    /* HEADER BAR BIRU + LENCANA VERSI */
     .header {
       flex-shrink: 0;
       background: var(--primary);
@@ -82,7 +82,7 @@
       letter-spacing: 0.2px;
     }
 
-    /* NAVIGASI TAB: AI | Info & GC | Alatan | Cetak */
+    /* NAVIGASI TAB: AI | Hantar eRPH | Alatan | Cetak */
     .tabs {
       flex-shrink: 0;
       display: flex;
@@ -116,7 +116,7 @@
       background: var(--primary-soft);
     }
 
-    /* BAR NOTIFIKASI VERSI BAHARU (MUNCUL AUTOMATIK JIKA PERLU UPDATE) */
+    /* BAR NOTIFIKASI VERSI BAHARU */
     .update-banner {
       display: none;
       flex-shrink: 0;
@@ -424,26 +424,96 @@
       color: var(--muted);
     }
 
-    /* KOTAK ANALISIS PENGHANTARAN TOPIK */
-    .analysis-box {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px;
-      margin-bottom: 8px;
-    }
-
-    .analysis-top {
+    /* LENCANA FOLDER SIMPANAN & HASIL SALINAN */
+    .folder-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary-border);
+      color: var(--primary-dark);
       font-size: 10px;
-      font-weight: 700;
-      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 7px;
     }
 
-    .analysis-pct { color: var(--success-dark); }
+    .folder-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .folder-bar-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-open-link {
+      flex-shrink: 0;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 9.5px;
+    }
+    .folder-open-link:hover { text-decoration: underline; }
+
+    .copy-result-box {
+      display: none;
+      margin-top: 7px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success-dark);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .copy-result-box a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      color: var(--primary-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .copy-result-box a:hover { text-decoration: underline; }
+
+    /* KAD ANALISA PENGHANTARAN (SERAGAM DENGAN KEMAS KINI SISTEM) */
+    .analysis-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .analysis-meta-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .analysis-pct {
+      font-weight: 800;
+      color: var(--success-dark);
+      flex-shrink: 0;
+    }
 
     .progress-track {
       width: 100%;
@@ -464,27 +534,29 @@
     .analysis-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 6px;
       text-align: center;
+      margin-bottom: 7px;
     }
 
     .a-stat {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 4px 2px;
+      border-radius: 6px;
+      padding: 6px 3px;
     }
 
     .a-stat-lbl {
       display: block;
       font-size: 8.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
+      margin-bottom: 2px;
     }
 
     .a-stat-val {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text);
     }
@@ -493,16 +565,18 @@
     .a-stat-val.pending { color: var(--danger); }
 
     .pending-wrap {
-      margin-top: 7px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 7px;
     }
 
     .pending-title {
       font-size: 9px;
       font-weight: 700;
       color: #92400e;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       display: block;
     }
 
@@ -528,17 +602,6 @@
       background: var(--warning);
       color: #ffffff;
       border-color: var(--warning);
-    }
-
-    .all-done-msg {
-      margin-top: 6px;
-      padding: 4px 6px;
-      border-radius: 5px;
-      background: var(--success-soft);
-      color: var(--success-dark);
-      font-size: 9.5px;
-      font-weight: 700;
-      text-align: center;
     }
 
     /* KAD VERSI & KEMAS KINI SISTEM */
@@ -599,6 +662,7 @@
     }
     .pill-done { background: #dcfce7; color: #166534; }
     .pill-pending { background: #fef3c7; color: #92400e; }
+    .pill-neutral { background: #f1f5f9; color: #475569; }
 
     .status-box {
       margin-top: 6px;
@@ -722,15 +786,15 @@
     <span id="headerVerBadge" class="ver-pill">v...</span>
   </div>
 
-  <!-- SUSUNAN TAB: AI | Info & GC | Alatan | Cetak -->
+  <!-- SUSUNAN TAB: AI | Hantar eRPH | Alatan | Cetak -->
   <div class="tabs">
     <button class="tab-link active" onclick="openTab(event, 'tab-ai')">
       <i class="fas fa-wand-magic-sparkles"></i>
       <span>AI</span>
     </button>
     <button class="tab-link" onclick="openTab(event, 'tab-info')">
-      <i class="fas fa-graduation-cap"></i>
-      <span>Info &amp; GC</span>
+      <i class="fas fa-paper-plane"></i>
+      <span>Hantar eRPH</span>
     </button>
     <button class="tab-link" onclick="openTab(event, 'tab-tools')">
       <i class="fas fa-sliders"></i>
@@ -742,7 +806,7 @@
     </button>
   </div>
 
-  <!-- BAR NOTIFIKASI AUTO-UPDATE (TERSEMBUNYI JIKA SUDAH TERKINI) -->
+  <!-- BAR NOTIFIKASI AUTO-UPDATE -->
   <div id="updateBanner" class="update-banner">
     <div class="update-banner-text">
       <i class="fas fa-arrow-circle-up"></i> <span id="bannerVerText">Versi baharu tersedia!</span>
@@ -778,7 +842,7 @@
         <div id="listRPH" class="scroll-box">Mengesan RPH...</div>
       </div>
 
-      <!-- 2. JANA ARAHAN AI (GEMINI SAHAJA) -->
+      <!-- 2. JANA ARAHAN AI -->
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fas fa-robot" style="color:var(--primary);"></i> 2. Jana Arahan AI</div>
@@ -822,10 +886,11 @@
       </div>
     </div>
 
-    <!-- ================= TAB 2: INFO & GC ================= -->
+    <!-- ================= TAB 2: HANTAR eRPH ================= -->
     <div id="tab-info" class="tab-pane">
-      <!-- 1. PENGHANTARAN e-RPH + ANALISIS TOPIK -->
-      <div class="card">
+
+      <!-- 1. PENGHANTARAN e-RPH -->
+      <div class="card" id="card-hantar-gc">
         <div class="card-header">
           <div class="card-title"><i class="fas fa-paper-plane" style="color:var(--success);"></i> Penghantaran e-RPH</div>
         </div>
@@ -845,20 +910,17 @@
 
           <div class="field-group">
             <label class="field-label" for="stu-course-select">1. Pilih Kelas:</label>
-            <select id="stu-course-select" class="form-control" onchange="onStudentCourseSelected()">
+            <select id="stu-course-select" class="form-control" onchange="onStudentCourseSelected(true)">
               <option value="">-- Sila Pilih Kelas --</option>
             </select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="stu-topic-select">2. Pilih Topik:</label>
-            <select id="stu-topic-select" class="form-control" onchange="onStudentTopicSelected()" disabled>
+            <select id="stu-topic-select" class="form-control" onchange="onStudentTopicSelected(true)" disabled>
               <option value="">-- Pilih Topik --</option>
             </select>
           </div>
-
-          <!-- PAPARAN ANALISIS PENGHANTARAN MENGIKUT TOPIK -->
-          <div id="stu-topic-analysis" class="analysis-box" style="display:none;"></div>
 
           <div class="field-group">
             <label class="field-label" for="stu-work-select">3. Pilih Minggu / Tugasan:</label>
@@ -877,37 +939,106 @@
         </div>
       </div>
 
-      <!-- 2. PAUTAN & PANDUAN (KLIK BARU PAPAR) -->
+      <!-- 2. PENGURUSAN FAIL & SALINAN MINGGU SETERUSNYA -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title"><i class="fas fa-circle-info" style="color:var(--primary);"></i> Panduan &amp; Portal</div>
+          <div class="card-title"><i class="fas fa-folder-plus" style="color:var(--primary);"></i> Fail &amp; Minggu Baharu</div>
+          <button type="button" class="btn btn-soft-blue btn-icon" onclick="muatInfoFailDanLokasi()" title="Segar Semula Info Fail">
+            <i class="fas fa-sync-alt"></i>
+          </button>
         </div>
-        <p class="card-desc">Akses portal rasmi dan video panduan penggunaan e-RPH.</p>
 
-        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="togglePanduanPanel()">
-          <i class="fas fa-folder-open"></i> Panduan &amp; Portal
+        <div class="field-group">
+          <label class="field-label" for="inpNamaFail">Nama Fail Semasa:</label>
+          <input type="text" id="inpNamaFail" class="form-control" placeholder="Memuatkan nama fail...">
+        </div>
+
+        <!-- Lokasi Simpanan Lalai (Folder Classroom Kelas Student) -->
+        <div class="folder-bar" title="Lokasi simpanan lalai dalam Google Drive">
+          <div class="folder-bar-left">
+            <i class="fas fa-folder"></i>
+            <span id="txtLokasiSimpanan" class="folder-bar-text">Mengesan folder Classroom...</span>
+          </div>
+          <a id="linkLokasiSimpanan" class="folder-open-link" href="#" target="_blank" style="display:none;">Buka</a>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnNamakanFail" class="btn btn-soft-blue btn-sm" onclick="simpanNamaFail()">
+            <i class="fas fa-pen"></i> Namakan Fail Ini
+          </button>
+          <button type="button" id="btnLokasiSimpanan" class="btn btn-soft-gray btn-sm" onclick="togglePanelLokasi()">
+            <i class="fas fa-folder-open"></i> Lokasi Simpanan
+          </button>
+        </div>
+
+        <!-- Panel Pemilihan Folder -->
+        <div id="panel-lokasi-simpanan" class="collapsible-panel" style="margin-top:0; margin-bottom:7px;">
+          <div class="field-group" style="margin-bottom:6px;">
+            <label class="field-label" for="selLokasiFolder">Pilih Folder Simpanan:</label>
+            <select id="selLokasiFolder" class="form-control">
+              <option value="">Memuatkan senarai folder...</option>
+            </select>
+          </div>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="sahkanLokasiSimpanan(true)">
+              <i class="fas fa-check"></i> Pindah &amp; Tetapkan
+            </button>
+            <button type="button" class="btn btn-soft-gray btn-sm" style="flex:0.65;" onclick="togglePanelLokasi()">Tutup</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnBinaSalinanMinggu" class="btn btn-primary" style="margin-top:0;" onclick="jalankanBinaSalinanMinggu()">
+          <i class="fas fa-copy"></i> Bina Salinan Minggu Seterusnya
         </button>
 
-        <div id="panduan-panel" class="collapsible-panel">
-          <div class="panel-top">
-            <span>Pautan &amp; Rujukan</span>
-          </div>
-          <button class="link-item" onclick="runScriptQuiet('infoLink')">
-            <span class="link-left"><i class="fas fa-globe" style="color:var(--primary);"></i> Site e-RPH</span>
-            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
-          </button>
-          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina01')">
-            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan Asas</span>
-            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
-          </button>
-          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina02')">
-            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan e-RPH</span>
-            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
-          </button>
-        </div>
+        <div id="boxHasilSalinan" class="copy-result-box"></div>
       </div>
 
-      <!-- 3. ADMIN GOOGLE CLASSROOM -->
+      <!-- 3. ANALISA PENGHANTARAN SEMASA (GAYA SERAGAM KEMAS KINI SISTEM) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-chart-pie" style="color:var(--success);"></i> Analisa Penghantaran</div>
+          <button type="button" class="btn btn-soft-green btn-icon" onclick="segarAnalisaSemasa()" title="Semak Semula Analisa">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+
+        <div class="analysis-meta">
+          <span id="analisaLabelTopik" class="analysis-meta-label">Menyemak kelas Classroom...</span>
+          <span id="analisaPctText" class="analysis-pct">0%</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="analisaProgressBar" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <div class="analysis-stats">
+          <div class="a-stat">
+            <span class="a-stat-lbl">Jumlah</span>
+            <span id="analisaTotal" class="a-stat-val">-</span>
+          </div>
+          <div class="a-stat">
+            <span class="a-stat-lbl">Hantar</span>
+            <span id="analisaDone" class="a-stat-val done">-</span>
+          </div>
+          <div class="a-stat">
+            <span class="a-stat-lbl">Belum</span>
+            <span id="analisaPending" class="a-stat-val">-</span>
+          </div>
+        </div>
+
+        <div id="analisaStatusBadge" style="text-align:center;">
+          <span class="status-pill pill-neutral"><i class="fas fa-circle-notch fa-spin"></i> Menyemak rekod...</span>
+        </div>
+
+        <div id="analisaPendingBox" class="pending-wrap" style="display:none;"></div>
+
+        <button type="button" id="btnAnalisaAction" class="btn btn-soft-green" style="margin-top:0;" onclick="segarAnalisaSemasa()">
+          <i class="fas fa-rotate"></i> Semak Semula Analisa
+        </button>
+      </div>
+
+      <!-- 4. ZON PENTADBIR -->
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fas fa-user-shield" style="color:var(--admin);"></i> Zon Pentadbir</div>
@@ -953,7 +1084,7 @@
         </div>
       </div>
 
-      <!-- 4. VERSI & KEMAS KINI SISTEM (AUTO-UPDATE DARIPADA MASTERCOPY) -->
+      <!-- 5. VERSI & KEMAS KINI SISTEM -->
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fas fa-cloud-arrow-down" style="color:var(--primary);"></i> Kemas Kini Sistem</div>
@@ -1067,6 +1198,7 @@
 
     <!-- ================= TAB 4: CETAK ================= -->
     <div id="tab-cetak" class="tab-pane">
+      <!-- 1. CETAK / SIMPAN PDF -->
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fas fa-file-pdf" style="color:var(--warning);"></i> Cetak / Simpan PDF</div>
@@ -1083,6 +1215,36 @@
         <button class="btn btn-warning" style="margin-top:0;" onclick="runCetak()">
           <i class="fas fa-file-arrow-down"></i> Muat Turun PDF
         </button>
+      </div>
+
+      <!-- 2. PUSAT RUJUKAN & PORTAL (DIPINDAHKAN DARI TAB KE-2 & DINAMAKAN SEMULA) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-book-bookmark" style="color:var(--primary);"></i> Pusat Rujukan &amp; Portal</div>
+        </div>
+        <p class="card-desc">Akses portal rasmi, video tutorial, dan panduan penggunaan e-RPH.</p>
+
+        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="togglePanduanPanel()">
+          <i class="fas fa-compass"></i> Buka Pusat Rujukan
+        </button>
+
+        <div id="panduan-panel" class="collapsible-panel">
+          <div class="panel-top">
+            <span>Pautan &amp; Video Tutorial</span>
+          </div>
+          <button class="link-item" onclick="runScriptQuiet('infoLink')">
+            <span class="link-left"><i class="fas fa-globe" style="color:var(--primary);"></i> Site e-RPH</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina01')">
+            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan Asas</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+          <button class="link-item" onclick="runScriptQuiet('PanduanCaraBina02')">
+            <span class="link-left"><i class="fab fa-youtube" style="color:var(--danger);"></i> Panduan e-RPH</span>
+            <i class="fas fa-arrow-up-right-from-square" style="font-size:9.5px; color:var(--muted);"></i>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1125,8 +1287,14 @@
 <div id="toastContainer" class="toast-container"></div>
 
 <script>
-  var cacheStudent = { coursesLoaded: false, dataByCourse: {} };
+  var cacheStudent = {
+    coursesLoaded: false,
+    courses: [],
+    dataByCourse: {},
+    savedPrefs: { courseId: '', topicId: '', customFolderId: '' }
+  };
   var cacheAdmin = { coursesLoaded: false, topicsByCourse: {} };
+  var stateSaveFolder = { id: '', name: '', pathLabel: '', url: '', isClassroom: false };
   var currentSheetUrl = "";
   var confirmCallback = null;
 
@@ -1191,7 +1359,7 @@
       .withFailureHandler(function(err) {
         if (manualTrigger) showToast("Ralat semak versi: " + err.message, "error");
       })
-      .semakVersiMaster();
+      .semakVersiMaster(Boolean(manualTrigger));
   }
 
   function jalankanKemasKini() {
@@ -1216,6 +1384,10 @@
     for (var j = 0; j < links.length; j++) links[j].classList.remove("active");
     document.getElementById(tabId).classList.add("active");
     evt.currentTarget.classList.add("active");
+
+    if (tabId === 'tab-info' && !cacheStudent.coursesLoaded) {
+      inisialisasiTabHantar(false);
+    }
   }
 
   function showLoader(text) {
@@ -1394,34 +1566,200 @@
     );
   }
 
-  /* ================= TAB INFO & GC: TOGGLE PANEL ================= */
+  /* ================= TAB HANTAR eRPH: INISIALISASI & TOGGLE ================= */
+  function inisialisasiTabHantar(forceReload) {
+    runCore('dapatkanPilihanGCUser', [],
+      function(prefs) {
+        cacheStudent.savedPrefs = prefs || {};
+        muatSenaraiKelasMurid(forceReload);
+      },
+      function() {
+        muatSenaraiKelasMurid(forceReload);
+      }
+    );
+  }
+
+  function dapatkanObjekKelasDipilih_() {
+    var courseId = document.getElementById('stu-course-select').value;
+    for (var i = 0; i < cacheStudent.courses.length; i++) {
+      if (cacheStudent.courses[i].id === courseId) return cacheStudent.courses[i];
+    }
+    return { id: courseId || '', name: '', rawName: '', section: '' };
+  }
+
   function toggleStudentGCPanel() {
     var stuPanel = document.getElementById('student-gc-panel');
-    document.getElementById('panduan-panel').style.display = 'none';
-    document.getElementById('gc-panel').style.display = 'none';
+    var gcPanel = document.getElementById('gc-panel');
+    if (gcPanel) gcPanel.style.display = 'none';
     var opening = (stuPanel.style.display === 'none' || stuPanel.style.display === '');
     stuPanel.style.display = opening ? 'block' : 'none';
-    if (opening && !cacheStudent.coursesLoaded) muatSenaraiKelasMurid(false);
+    if (opening && !cacheStudent.coursesLoaded) inisialisasiTabHantar(false);
   }
 
   function togglePanduanPanel() {
     var panduanPanel = document.getElementById('panduan-panel');
-    document.getElementById('student-gc-panel').style.display = 'none';
-    document.getElementById('gc-panel').style.display = 'none';
     var opening = (panduanPanel.style.display === 'none' || panduanPanel.style.display === '');
     panduanPanel.style.display = opening ? 'block' : 'none';
   }
 
   function toggleGCPanel() {
     var panel = document.getElementById('gc-panel');
-    document.getElementById('student-gc-panel').style.display = 'none';
-    document.getElementById('panduan-panel').style.display = 'none';
+    var stuPanel = document.getElementById('student-gc-panel');
+    if (stuPanel) stuPanel.style.display = 'none';
     var opening = (panel.style.display === 'none' || panel.style.display === '');
     panel.style.display = opening ? 'block' : 'none';
     if (opening && !cacheAdmin.coursesLoaded) muatSenaraiKelasAdmin(false);
   }
 
-  /* ================= TAB INFO & GC: PENGHANTARAN + ANALISIS ================= */
+  /* ================= TAB HANTAR eRPH: PENGURUSAN FAIL & FOLDER CLASSROOM ================= */
+  function muatInfoFailDanLokasi() {
+    var kelas = dapatkanObjekKelasDipilih_();
+    document.getElementById('txtLokasiSimpanan').innerText = "Mengesan folder Classroom...";
+
+    runCore('dapatkanInfoFailDanLokasi', [{ rawName: kelas.rawName, section: kelas.section }],
+      function(info) {
+        if (!info) return;
+        document.getElementById('inpNamaFail').value = info.fileName || "";
+        stateSaveFolder = info.saveFolder || {};
+        paparLokasiSimpanan_(stateSaveFolder);
+      },
+      function(err) {
+        document.getElementById('txtLokasiSimpanan').innerText = "Gagal mengesan folder";
+        showToast("Ralat info fail: " + err.message, "error");
+      }
+    );
+  }
+
+  function paparLokasiSimpanan_(folder) {
+    var txtEl = document.getElementById('txtLokasiSimpanan');
+    var linkEl = document.getElementById('linkLokasiSimpanan');
+    var label = (folder && (folder.pathLabel || folder.name)) ? (folder.pathLabel || folder.name) : "My Drive";
+    txtEl.innerText = label;
+
+    if (folder && folder.url) {
+      linkEl.href = folder.url;
+      linkEl.style.display = "inline";
+    } else {
+      linkEl.style.display = "none";
+    }
+  }
+
+  function simpanNamaFail() {
+    var namaBaharu = document.getElementById('inpNamaFail').value.trim();
+    if (!namaBaharu) return showToast("Sila masukkan nama fail yang sah.", "warning");
+
+    showLoader("Menukar nama fail...");
+    runCore('namakanFailSemasa', [namaBaharu],
+      function(res) {
+        hideLoader();
+        document.getElementById('inpNamaFail').value = res.fileName;
+        showToast("Nama fail dikemas kini kepada: " + res.fileName, "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Gagal menamakan fail: " + err.message, "error");
+      }
+    );
+  }
+
+  function togglePanelLokasi() {
+    var panel = document.getElementById('panel-lokasi-simpanan');
+    var opening = (panel.style.display === 'none' || panel.style.display === '');
+    panel.style.display = opening ? 'block' : 'none';
+
+    if (opening) {
+      var sel = document.getElementById('selLokasiFolder');
+      sel.innerHTML = '<option value="">Memuatkan senarai folder...</option>';
+      var kelas = dapatkanObjekKelasDipilih_();
+
+      runCore('senaraiFolderSimpanan', [{ rawName: kelas.rawName, section: kelas.section }],
+        function(folders) {
+          if (!folders || folders.length === 0) {
+            sel.innerHTML = '<option value="">Tiada folder ditemui</option>';
+            return;
+          }
+          sel.innerHTML = "";
+          folders.forEach(function(f) {
+            var opt = document.createElement('option');
+            opt.value = f.id;
+            opt.innerText = f.label;
+            if (f.id === stateSaveFolder.id) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        },
+        function(err) {
+          sel.innerHTML = '<option value="">Gagal memuatkan folder</option>';
+          showToast("Ralat senarai folder: " + err.message, "error");
+        }
+      );
+    }
+  }
+
+  function sahkanLokasiSimpanan(pindahFailAktif) {
+    var sel = document.getElementById('selLokasiFolder');
+    var targetId = sel.value;
+    if (!targetId) return showToast("Sila pilih folder simpanan dahulu.", "warning");
+
+    var kelas = dapatkanObjekKelasDipilih_();
+    showLoader("Menetapkan lokasi simpanan...");
+
+    runCore('tetapkanDanPindahLokasi', [{
+      targetFolderId: targetId,
+      rawName: kelas.rawName,
+      section: kelas.section,
+      moveCurrentFile: Boolean(pindahFailAktif)
+    }],
+      function(res) {
+        hideLoader();
+        stateSaveFolder = res.folder || {};
+        paparLokasiSimpanan_(stateSaveFolder);
+        document.getElementById('panel-lokasi-simpanan').style.display = 'none';
+        showToast("Fail dipindahkan ke: " + (stateSaveFolder.pathLabel || stateSaveFolder.name), "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Gagal menetapkan folder: " + err.message, "error");
+      }
+    );
+  }
+
+  function jalankanBinaSalinanMinggu() {
+    var kelas = dapatkanObjekKelasDipilih_();
+    var namaAsas = document.getElementById('inpNamaFail').value.trim();
+    var panelLokasi = document.getElementById('panel-lokasi-simpanan');
+    var selLokasi = document.getElementById('selLokasiFolder');
+    var targetFolderId = (panelLokasi.style.display === 'block' && selLokasi.value)
+      ? selLokasi.value
+      : (stateSaveFolder.id || '__DEFAULT_CLASSROOM__');
+
+    showLoader("Membina salinan minggu seterusnya...");
+    runCore('binaSalinanMingguSeterusnya', [{
+      baseName: namaAsas,
+      rawName: kelas.rawName,
+      section: kelas.section,
+      targetFolderId: targetFolderId
+    }],
+      function(res) {
+        hideLoader();
+        var box = document.getElementById('boxHasilSalinan');
+        box.innerHTML =
+          '<strong><i class="fas fa-check-circle"></i> Salinan Baharu Berjaya Dibina</strong><br>' +
+          'Fail: ' + escapeHtml(res.fileName) + '<br>' +
+          'Lokasi: ' + escapeHtml(res.pathLabel || res.folderName) + '<br>' +
+          '<a href="' + escapeHtml(res.fileUrl) + '" target="_blank">' +
+            '<i class="fas fa-arrow-up-right-from-square"></i> Buka Fail Minggu Baharu' +
+          '</a>';
+        box.style.display = 'block';
+        showToast("Salinan minggu baharu siap di " + (res.pathLabel || res.folderName) + "!", "success");
+      },
+      function(err) {
+        hideLoader();
+        showToast("Gagal membina salinan: " + err.message, "error");
+      }
+    );
+  }
+
+  /* ================= TAB HANTAR eRPH: PENGHANTARAN + KAD ANALISA ================= */
   function muatSenaraiKelasMurid(forceReload) {
     var selectKelas = document.getElementById('stu-course-select');
     var status = document.getElementById('stu-gc-status');
@@ -1432,33 +1770,47 @@
       document.getElementById('stu-work-select').disabled = true;
       document.getElementById('btn-hantar-gc').disabled = true;
       document.getElementById('stu-status-badge').innerHTML = "";
-      document.getElementById('stu-topic-analysis').style.display = "none";
+      tetapkanAnalisaMemuat_("Memuat semula kelas Classroom...");
     }
     status.innerText = "Memuatkan senarai kelas...";
 
     runCore('getStudentCourses', [],
       function(courses) {
+        cacheStudent.courses = courses || [];
         selectKelas.innerHTML = '<option value="">-- Sila Pilih Kelas --</option>';
-        if (!courses || courses.length === 0) {
+
+        if (cacheStudent.courses.length === 0) {
           status.innerText = "Tiada kelas aktif ditemui (peranan Murid).";
+          paparAnalisaKosong_("Tiada kelas aktif ditemui (peranan Student).");
+          muatInfoFailDanLokasi();
           return;
         }
-        courses.forEach(function(c) {
+
+        cacheStudent.courses.forEach(function(c) {
           var opt = document.createElement('option');
           opt.value = c.id;
           opt.innerText = c.name;
           selectKelas.appendChild(opt);
         });
+
         cacheStudent.coursesLoaded = true;
         status.innerText = "";
+
+        var savedCourseId = cacheStudent.savedPrefs && cacheStudent.savedPrefs.courseId;
+        var hasSaved = cacheStudent.courses.some(function(c) { return c.id === savedCourseId; });
+        selectKelas.value = hasSaved ? savedCourseId : cacheStudent.courses[0].id;
+
+        onStudentCourseSelected(false);
       },
       function(err) {
         status.innerHTML = '<span style="color:#d93025;">' + escapeHtml(err.message) + '</span>';
+        paparAnalisaKosong_("Gagal memuatkan kelas Classroom.");
+        muatInfoFailDanLokasi();
       }
     );
   }
 
-  function onStudentCourseSelected() {
+  function onStudentCourseSelected(userChanged) {
     var courseId = document.getElementById('stu-course-select').value;
     var selectTopic = document.getElementById('stu-topic-select');
     var selectWork = document.getElementById('stu-work-select');
@@ -1471,10 +1823,20 @@
     selectWork.disabled = true;
     btnHantar.disabled = true;
     document.getElementById('stu-status-badge').innerHTML = "";
-    document.getElementById('stu-topic-analysis').style.display = "none";
     status.innerText = "";
 
-    if (!courseId) return;
+    muatInfoFailDanLokasi();
+
+    if (!courseId) {
+      paparAnalisaKosong_("Pilih kelas di bahagian Penghantaran e-RPH.");
+      return;
+    }
+
+    if (userChanged) {
+      cacheStudent.savedPrefs.courseId = courseId;
+      cacheStudent.savedPrefs.topicId = '';
+      runCore('simpanPilihanGCUser', [courseId, ''], null, null);
+    }
 
     if (cacheStudent.dataByCourse[courseId]) {
       renderStudentTopics(cacheStudent.dataByCourse[courseId]);
@@ -1482,6 +1844,8 @@
     }
 
     status.innerText = "Memuatkan topik & tugasan...";
+    tetapkanAnalisaMemuat_("Mengira analisa penghantaran...");
+
     runCore('getStudentTopicsAndWork', [courseId],
       function(res) {
         cacheStudent.dataByCourse[courseId] = res;
@@ -1490,6 +1854,7 @@
       },
       function(err) {
         status.innerHTML = '<span style="color:#d93025;">' + escapeHtml(err.message) + '</span>';
+        paparAnalisaKosong_("Gagal memuatkan tugasan kelas.");
       }
     );
   }
@@ -1498,14 +1863,18 @@
     var selectTopic = document.getElementById('stu-topic-select');
     selectTopic.innerHTML = '<option value="">-- Sila Pilih Topik --</option>';
 
-    (res.topics || []).forEach(function(t) {
+    var topics = res.topics || [];
+    var assignments = res.assignments || [];
+
+    topics.forEach(function(t) {
       var opt = document.createElement('option');
       opt.value = t.id;
       opt.innerText = t.name;
       selectTopic.appendChild(opt);
     });
 
-    if ((res.assignments || []).some(function(a) { return a.topicId === 'NO_TOPIC'; })) {
+    var hasNoTopic = assignments.some(function(a) { return a.topicId === 'NO_TOPIC'; });
+    if (hasNoTopic) {
       var optOther = document.createElement('option');
       optOther.value = 'NO_TOPIC';
       optOther.innerText = 'Lain-lain (Tanpa Topik)';
@@ -1513,13 +1882,29 @@
     }
 
     selectTopic.disabled = false;
+
+    var savedTopicId = cacheStudent.savedPrefs && cacheStudent.savedPrefs.topicId;
+    var validValues = Array.prototype.map.call(selectTopic.options, function(o) { return o.value; }).filter(Boolean);
+
+    if (savedTopicId && validValues.indexOf(savedTopicId) !== -1) {
+      selectTopic.value = savedTopicId;
+      onStudentTopicSelected(false);
+    } else if (validValues.length > 0) {
+      var firstWithWork = validValues.find(function(tid) {
+        return assignments.some(function(a) { return a.topicId === tid; });
+      }) || validValues[0];
+      selectTopic.value = firstWithWork;
+      onStudentTopicSelected(false);
+    } else {
+      paparAnalisaKosong_("Tiada topik atau tugasan aktif dalam kelas ini.");
+    }
   }
 
-  function onStudentTopicSelected() {
+  function onStudentTopicSelected(userChanged) {
     var courseId = document.getElementById('stu-course-select').value;
-    var topicId = document.getElementById('stu-topic-select').value;
+    var selectTopic = document.getElementById('stu-topic-select');
+    var topicId = selectTopic.value;
     var selectWork = document.getElementById('stu-work-select');
-    var analysisEl = document.getElementById('stu-topic-analysis');
 
     selectWork.innerHTML = '<option value="">-- Pilih Tugasan --</option>';
     document.getElementById('btn-hantar-gc').disabled = true;
@@ -1528,21 +1913,30 @@
 
     if (!courseId || !topicId) {
       selectWork.disabled = true;
-      analysisEl.style.display = "none";
+      paparAnalisaKosong_("Pilih topik di bahagian Penghantaran e-RPH.");
       return;
+    }
+
+    if (userChanged) {
+      cacheStudent.savedPrefs.topicId = topicId;
+      runCore('simpanPilihanGCUser', [courseId, topicId], null, null);
     }
 
     var allAssignments = (cacheStudent.dataByCourse[courseId] && cacheStudent.dataByCourse[courseId].assignments) || [];
     var filtered = allAssignments.filter(function(a) { return a.topicId === topicId; });
 
+    var kelasObj = dapatkanObjekKelasDipilih_();
+    var topicName = selectTopic.options[selectTopic.selectedIndex] ? selectTopic.options[selectTopic.selectedIndex].innerText : '';
+    var labelRingkas = (kelasObj.rawName || kelasObj.name || 'Kelas') + (topicName ? (' • ' + topicName) : '');
+
     if (filtered.length === 0) {
       selectWork.innerHTML = '<option value="">Tiada tugasan aktif dalam topik ini</option>';
       selectWork.disabled = true;
-      analysisEl.style.display = "none";
+      paparAnalisaKosong_("Tiada tugasan aktif dalam topik ini.");
       return;
     }
 
-    renderAnalisisTopik(filtered);
+    renderKadAnalisaSemasa(filtered, labelRingkas);
 
     filtered.forEach(function(cw) {
       var isDone = (cw.state === 'TURNED_IN' || cw.state === 'RETURNED');
@@ -1557,8 +1951,33 @@
     selectWork.disabled = false;
   }
 
-  function renderAnalisisTopik(list) {
-    var box = document.getElementById('stu-topic-analysis');
+  function tetapkanAnalisaMemuat_(teks) {
+    document.getElementById('analisaLabelTopik').innerText = teks || "Menyemak...";
+    document.getElementById('analisaPctText').innerText = "...";
+    document.getElementById('analisaTotal').innerText = "-";
+    document.getElementById('analisaDone').innerText = "-";
+    document.getElementById('analisaPending').innerText = "-";
+    document.getElementById('analisaPending').className = "a-stat-val";
+    document.getElementById('analisaProgressBar').style.width = "0%";
+    document.getElementById('analisaStatusBadge').innerHTML =
+      '<span class="status-pill pill-neutral"><i class="fas fa-circle-notch fa-spin"></i> Menyemak rekod...</span>';
+    document.getElementById('analisaPendingBox').style.display = "none";
+  }
+
+  function paparAnalisaKosong_(mesej) {
+    document.getElementById('analisaLabelTopik').innerText = mesej || "Tiada rekod";
+    document.getElementById('analisaPctText').innerText = "0%";
+    document.getElementById('analisaTotal').innerText = "0";
+    document.getElementById('analisaDone').innerText = "0";
+    document.getElementById('analisaPending').innerText = "0";
+    document.getElementById('analisaPending').className = "a-stat-val";
+    document.getElementById('analisaProgressBar').style.width = "0%";
+    document.getElementById('analisaStatusBadge').innerHTML =
+      '<span class="status-pill pill-neutral"><i class="fas fa-circle-info"></i> ' + escapeHtml(mesej || "Tiada data") + '</span>';
+    document.getElementById('analisaPendingBox').style.display = "none";
+  }
+
+  function renderKadAnalisaSemasa(list, labelRingkas) {
     var total = list.length;
     var doneCount = 0;
     var pendingItems = [];
@@ -1574,45 +1993,63 @@
     var pendingCount = pendingItems.length;
     var pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
-    var html =
-      '<div class="analysis-top">' +
-        '<span><i class="fas fa-chart-pie" style="color:var(--primary);"></i> Analisis Penghantaran</span>' +
-        '<span class="analysis-pct">' + pct + '%</span>' +
-      '</div>' +
-      '<div class="progress-track">' +
-        '<div class="progress-fill" style="width:' + pct + '%; background:' + (pct === 100 ? 'var(--success)' : 'var(--primary)') + ';"></div>' +
-      '</div>' +
-      '<div class="analysis-stats">' +
-        '<div class="a-stat"><span class="a-stat-lbl">Jumlah</span><span class="a-stat-val">' + total + '</span></div>' +
-        '<div class="a-stat"><span class="a-stat-lbl">Hantar</span><span class="a-stat-val done">' + doneCount + '</span></div>' +
-        '<div class="a-stat"><span class="a-stat-lbl">Belum</span><span class="a-stat-val ' + (pendingCount > 0 ? 'pending' : '') + '">' + pendingCount + '</span></div>' +
-      '</div>';
+    document.getElementById('analisaLabelTopik').innerText = labelRingkas || "Penghantaran Semasa";
+    document.getElementById('analisaPctText').innerText = pct + "%";
+    document.getElementById('analisaTotal').innerText = total;
+    document.getElementById('analisaDone').innerText = doneCount;
 
-    if (pendingCount > 0) {
-      html += '<div class="pending-wrap">' +
-        '<span class="pending-title"><i class="fas fa-clock"></i> Belum Dihantar (klik untuk pilih):</span>' +
+    var elPending = document.getElementById('analisaPending');
+    elPending.innerText = pendingCount;
+    elPending.className = "a-stat-val" + (pendingCount > 0 ? " pending" : "");
+
+    var bar = document.getElementById('analisaProgressBar');
+    bar.style.width = pct + "%";
+    bar.style.background = (pct === 100) ? "var(--success)" : "var(--primary)";
+
+    var badgeEl = document.getElementById('analisaStatusBadge');
+    var pendingBox = document.getElementById('analisaPendingBox');
+
+    if (pendingCount === 0) {
+      badgeEl.innerHTML = '<span class="status-pill pill-done"><i class="fas fa-check-circle"></i> Semua e-RPH lengkap dihantar</span>';
+      pendingBox.style.display = "none";
+    } else {
+      badgeEl.innerHTML = '<span class="status-pill pill-pending"><i class="fas fa-clock"></i> ' + pendingCount + ' minggu belum dihantar</span>';
+      var chipHtml =
+        '<span class="pending-title"><i class="fas fa-hand-pointer"></i> Belum Dihantar (klik untuk pilih):</span>' +
         '<div class="pending-chips">';
-      pendingItems.slice(0, 8).forEach(function(item) {
+      pendingItems.slice(0, 10).forEach(function(item) {
         var match = item.title.match(/(?:M|Minggu)\s*0*(\d+)/i);
         var shortLabel = match ? ('M' + match[1]) : (item.title.length > 10 ? item.title.substring(0, 10) + '…' : item.title);
-        html += '<button type="button" class="pending-chip" title="' + escapeHtml(item.title) + '" onclick="pilihTugasanCepat(\'' + escapeHtml(item.id) + '\')">' + escapeHtml(shortLabel) + '</button>';
+        chipHtml += '<button type="button" class="pending-chip" title="' + escapeHtml(item.title) + '" onclick="pilihTugasanCepat(\'' + escapeHtml(item.id) + '\')">' + escapeHtml(shortLabel) + '</button>';
       });
-      if (pendingItems.length > 8) {
-        html += '<span style="font-size:9px; color:var(--muted); align-self:center;">+' + (pendingItems.length - 8) + ' lagi</span>';
+      if (pendingItems.length > 10) {
+        chipHtml += '<span style="font-size:9px; color:var(--muted); align-self:center;">+' + (pendingItems.length - 10) + ' lagi</span>';
       }
-      html += '</div></div>';
-    } else {
-      html += '<div class="all-done-msg"><i class="fas fa-check-circle"></i> Semua e-RPH lengkap dihantar!</div>';
+      chipHtml += '</div>';
+      pendingBox.innerHTML = chipHtml;
+      pendingBox.style.display = "block";
     }
+  }
 
-    box.innerHTML = html;
-    box.style.display = "block";
+  function segarAnalisaSemasa() {
+    var courseId = document.getElementById('stu-course-select').value;
+    if (!courseId || !cacheStudent.coursesLoaded) {
+      inisialisasiTabHantar(true);
+      return;
+    }
+    delete cacheStudent.dataByCourse[courseId];
+    showToast("Menyemak semula rekod penghantaran...", "info");
+    onStudentCourseSelected(false);
   }
 
   function pilihTugasanCepat(workId) {
+    var stuPanel = document.getElementById('student-gc-panel');
+    stuPanel.style.display = 'block';
     var selectWork = document.getElementById('stu-work-select');
     selectWork.value = workId;
     onStudentWorkSelected();
+    var cardTop = document.getElementById('card-hantar-gc');
+    if (cardTop && cardTop.scrollIntoView) cardTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
     showToast("Minggu dipilih. Klik butang hijau untuk buka di Classroom.", "info");
   }
 
@@ -1653,7 +2090,7 @@
     window.open(link, '_blank');
   }
 
-  /* ================= TAB INFO & GC: ADMIN CLASSROOM ================= */
+  /* ================= TAB HANTAR eRPH: ADMIN CLASSROOM ================= */
   function muatSenaraiKelasAdmin(forceReload) {
     var selectKelas = document.getElementById('gc-course-select');
     var status = document.getElementById('gc-status');
@@ -1907,6 +2344,7 @@
   window.onload = function() {
     refreshScan();
     semakVersi(false);
+    inisialisasiTabHantar(false);
     runCore('getCurrentSheetUrl', [], function(url) {
       currentSheetUrl = url || "";
     });
