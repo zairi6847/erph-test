@@ -1222,9 +1222,9 @@
             <span class="slider"></span>
           </label>
         </div>
-        <button class="btn btn-soft-amber btn-sm" style="margin-top:2px;" onclick="runScriptWithLoader('AutoBaikiSemua8RPH_Menengah_Final', 'Membaik pulih dropdown...')">
-          <i class="fas fa-screwdriver-wrench"></i> Baik Pulih Tapak Dropdown
-        </button>
+        <button class="btn btn-soft-amber btn-sm" style="margin-top:2px;" onclick="runBaikPulihTapak()">
+  <i class="fas fa-screwdriver-wrench"></i> Baik Pulih Tapak RPH
+</button>
       </div>
     </div>
 
@@ -2472,19 +2472,43 @@
     );
   }
 
-  function runScriptWithLoader(funcName, label) {
-    showLoader(label || "Memproses...");
-    runCore(funcName, [],
-      function() {
-        hideLoader();
-        showToast("Proses selesai.", "success");
-      },
-      function(err) {
-        hideLoader();
-        showToast("Ralat: " + err.message, "error");
-      }
-    );
-  }
+  function runBaikPulihTapak() {
+  showConfirm(
+    "Baik Pulih Tapak RPH?",
+    "Formula, merge cell, dan dropdown semua hari akan dipulihkan mengikut Mastercopy asal. Isi RPH yang telah ditaip tidak akan dipadam.",
+    function() {
+      showLoader("Membaik pulih formula, merge cell & dropdown...");
+      runCore('AutoBaikiSemua8RPH_Menengah_Final', [],
+        function(msg) {
+          hideLoader();
+          showToast(msg || "Baik pulih tapak RPH selesai.", "success");
+          refreshScan();
+        },
+        function(err) {
+          hideLoader();
+          showToast("Ralat baik pulih: " + err.message, "error");
+        }
+      );
+    }
+  );
+  var btnYes = document.getElementById('btnConfirmYes');
+  btnYes.className = 'btn btn-warning';
+  btnYes.innerText = 'Ya, Baiki';
+}
+
+function runScriptWithLoader(funcName, label) {
+  showLoader(label || "Memproses...");
+  runCore(funcName, [],
+    function(msg) {
+      hideLoader();
+      showToast(msg || "Proses selesai.", "success");
+    },
+    function(err) {
+      hideLoader();
+      showToast("Ralat: " + err.message, "error");
+    }
+  );
+}
 
   function runScriptQuiet(funcName) {
     runCore(funcName, [], null, function(err) {
