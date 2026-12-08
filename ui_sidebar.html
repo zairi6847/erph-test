@@ -2381,30 +2381,33 @@
   }
 
   /* ================= TAB ALATAN ================= */
-  function runPadamTerpilih() {
-    var selected = getCheckedValues('rph-del-chk');
-    if (selected.length === 0) return showToast("Pilih sekurang-kurangnya satu RPH.", "warning");
+function runPadamTerpilih() {
+  var selected = getCheckedValues('rph-del-chk');
+  if (selected.length === 0) return showToast("Pilih sekurang-kurangnya satu RPH.", "warning");
 
-    var jenisPadam = document.getElementById('jenisPadam').value;
-    showConfirm(
-      "Padam Kandungan RPH?",
-      "Data bagi " + selected.length + " slot RPH yang dipilih akan dikosongkan.",
-      function() {
-        showLoader("Memadam RPH...");
-        runCore('padamRPHKhas', [selected, jenisPadam],
-          function(kiraan) {
-            hideLoader();
-            showToast("Berjaya memadam " + kiraan + " slot RPH.", "success");
-            refreshScan();
-          },
-          function(err) {
-            hideLoader();
-            showToast("Gagal memadam: " + err.message, "error");
-          }
-        );
-      }
-    );
-  }
+  var jenisPadam = document.getElementById('jenisPadam').value;
+  showConfirm(
+    "Padam Kandungan RPH?",
+    "Data bagi " + selected.length + " slot RPH yang dipilih akan dikosongkan.",
+    function() {
+      showLoader("Memadam RPH...");
+      runCore('padamRPHKhas', [selected, jenisPadam],
+        function(kiraan) {
+          hideLoader();
+          showToast("Berjaya memadam " + kiraan + " slot RPH.", "success");
+          refreshScan();
+        },
+        function(err) {
+          hideLoader();
+          showToast("Gagal memadam: " + err.message, "error");
+        }
+      );
+    }
+  );
+  var btnYes = document.getElementById('btnConfirmYes');
+  btnYes.className = 'btn btn-danger';
+  btnYes.innerText = 'Ya, Padam';
+}
 
   function runAutoHideWithTick() {
     document.getElementById('toggleTS25').checked = false;
