@@ -428,19 +428,13 @@
       color: var(--muted);
     }
 
-    .step-divider {
-      border: 0;
-      border-top: 1px dashed #cbd5e1;
-      margin: 8px 0 7px;
-    }
-
     /* LENCANA FOLDER SIMPANAN & HASIL SALINAN */
     .folder-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 5px 7px;
+      padding: 6px 8px;
       border-radius: 6px;
       background: var(--primary-soft);
       border: 1px dashed var(--primary-border);
@@ -496,7 +490,35 @@
     }
     .copy-result-box a:hover { text-decoration: underline; }
 
-    /* KAD ANALISA PENGHANTARAN (RINGKAS & BERSIH) */
+    /* PILIHAN SETUJU / TIDAK DALAM MODAL */
+    .choice-btn {
+      flex: 1;
+      padding: 6px 5px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .choice-btn.active-yes {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success-dark);
+    }
+    .choice-btn.active-no {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: #92400e;
+    }
+
+    /* KAD ANALISA PENGHANTARAN */
     .analysis-sub {
       display: flex;
       align-items: center;
@@ -724,25 +746,55 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(15, 23, 42, 0.46);
       z-index: 2000;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 10px;
     }
     .modal-content {
       background: #fff;
-      padding: 16px 14px;
+      padding: 15px 13px;
       border-radius: 10px;
       text-align: center;
       width: 100%;
-      max-width: 248px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+      max-width: 266px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
     }
+    .modal-content.modal-left {
+      text-align: left;
+      padding: 13px 12px;
+    }
+    .modal-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .modal-close-x {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+    }
+    .modal-close-x:hover { color: var(--text); }
+
     .modal-icon { font-size: 28px; margin-bottom: 5px; }
     .modal-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
     .modal-desc { font-size: 11px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-    .modal-buttons { display: flex; gap: 6px; }
+    .modal-buttons { display: flex; gap: 6px; margin-top: 10px; }
     .modal-buttons .btn { margin-top: 0; }
 
     /* TOAST */
@@ -936,68 +988,15 @@
         </div>
       </div>
 
-      <!-- 2. BINA FAIL MINGGU BAHARU (KLIK BARU PAPAR) -->
+      <!-- 2. BINA SALINAN MINGGU BAHARU (KLIK TERUS KELUAR POP-UP ARAHAN) -->
       <div class="card card-compact">
-        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="toggleFailPanel()">
-          <i class="fas fa-folder-plus"></i> Bina Fail Minggu Baharu
+        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="bukaModalSalinanBaharu()">
+          <i class="fas fa-copy"></i> Bina Salinan Minggu Baharu
         </button>
-
-        <div id="fail-minggu-panel" class="collapsible-panel">
-          <div class="panel-top">
-            <span>Fail &amp; Lokasi Simpanan</span>
-            <button type="button" class="btn btn-soft-blue btn-icon" onclick="muatInfoFailDanLokasi()" title="Segar Semula Info Fail">
-              <i class="fas fa-sync-alt"></i>
-            </button>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="inpNamaFail">Nama Fail Semasa:</label>
-            <input type="text" id="inpNamaFail" class="form-control" placeholder="Memuatkan nama fail...">
-          </div>
-
-          <div class="folder-bar" title="Lokasi simpanan lalai (Folder Classroom)">
-            <div class="folder-bar-left">
-              <i class="fas fa-folder"></i>
-              <span id="txtLokasiSimpanan" class="folder-bar-text">Mengesan folder Classroom...</span>
-            </div>
-            <a id="linkLokasiSimpanan" class="folder-open-link" href="#" target="_blank" style="display:none;">Buka</a>
-          </div>
-
-          <div class="btn-row" style="margin-bottom:0;">
-            <button type="button" id="btnNamakanFail" class="btn btn-soft-blue btn-sm" onclick="simpanNamaFail()">
-              <i class="fas fa-pen"></i> Namakan Fail Ini
-            </button>
-            <button type="button" id="btnLokasiSimpanan" class="btn btn-soft-gray btn-sm" onclick="togglePanelLokasi()">
-              <i class="fas fa-folder-open"></i> Lokasi Simpanan
-            </button>
-          </div>
-
-          <div id="panel-lokasi-simpanan" class="collapsible-panel" style="margin-top:6px; background:#ffffff;">
-            <div class="field-group" style="margin-bottom:5px;">
-              <label class="field-label" for="selLokasiFolder">Pilih Folder Simpanan:</label>
-              <select id="selLokasiFolder" class="form-control">
-                <option value="">Memuatkan senarai folder...</option>
-              </select>
-            </div>
-            <div class="btn-row" style="margin-bottom:0;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="sahkanLokasiSimpanan(true)">
-                <i class="fas fa-check"></i> Pindah &amp; Tetapkan
-              </button>
-              <button type="button" class="btn btn-soft-gray btn-sm" style="flex:0.6;" onclick="togglePanelLokasi()">Tutup</button>
-            </div>
-          </div>
-
-          <hr class="step-divider">
-
-          <button type="button" id="btnBinaSalinanMinggu" class="btn btn-primary" style="margin-top:0;" onclick="jalankanBinaSalinanMinggu()">
-            <i class="fas fa-copy"></i> Bina Salinan Minggu Seterusnya
-          </button>
-
-          <div id="boxHasilSalinan" class="copy-result-box"></div>
-        </div>
+        <div id="boxHasilSalinan" class="copy-result-box"></div>
       </div>
 
-      <!-- 3. ANALISA PENGHANTARAN SEMASA (TERPAPAR KEMAS) -->
+      <!-- 3. ANALISA PENGHANTARAN SEMASA -->
       <div class="card card-compact">
         <div class="card-header" style="margin-bottom:5px;">
           <div class="card-title"><i class="fas fa-chart-pie" style="color:var(--success);"></i> Analisa Penghantaran</div>
@@ -1244,6 +1243,63 @@
   <div id="loaderText" class="loader-text">Memproses...</div>
 </div>
 
+<!-- MODAL ARAHAN MAKE A COPY (NAMA FAIL + SETUJU LOKASI SIMPANAN) -->
+<div id="modalSalinanBaharu" class="modal-overlay">
+  <div class="modal-content modal-left">
+    <div class="modal-head-row">
+      <div class="modal-head-title">
+        <i class="fas fa-copy" style="color:var(--primary);"></i>
+        <span>Bina Salinan (Make a Copy)</span>
+      </div>
+      <button type="button" class="modal-close-x" onclick="tutupModal('modalSalinanBaharu')" title="Tutup">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="inpNamaSalinanBaharu">1. Sila namakan fail baharu untuk Make a Copy:</label>
+      <input type="text" id="inpNamaSalinanBaharu" class="form-control" placeholder="Contoh: e-RPH Minggu 13">
+    </div>
+
+    <div class="field-group" style="margin-bottom:6px;">
+      <label class="field-label">2. Lokasi simpanan dicadangkan:</label>
+      <div class="folder-bar" style="margin-bottom:6px;">
+        <div class="folder-bar-left">
+          <i class="fas fa-folder"></i>
+          <span id="modalTxtLokasi" class="folder-bar-text">Mengesan folder Classroom...</span>
+        </div>
+        <a id="modalLinkLokasi" class="folder-open-link" href="#" target="_blank" style="display:none;">Buka</a>
+      </div>
+
+      <div style="font-size:10px; color:#475569; font-weight:600; margin-bottom:5px;">
+        Setuju simpan fail baharu di lokasi ini?
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button type="button" id="btnSetujuLokasi" class="choice-btn active-yes" onclick="pilihPersetujuanLokasi(true)">
+          <i class="fas fa-check"></i> Ya, Setuju
+        </button>
+        <button type="button" id="btnTukarLokasi" class="choice-btn" onclick="pilihPersetujuanLokasi(false)">
+          <i class="fas fa-folder-open"></i> Tidak, Tukar
+        </button>
+      </div>
+    </div>
+
+    <div id="wrapPilihFolderModal" class="field-group" style="display:none; margin-top:7px;">
+      <label class="field-label" for="selFolderModal">Pilih lokasi folder lain:</label>
+      <select id="selFolderModal" class="form-control">
+        <option value="">Memuatkan senarai folder...</option>
+      </select>
+    </div>
+
+    <div class="modal-buttons">
+      <button type="button" id="btnProsesCopyModal" class="btn btn-primary" onclick="prosesBinaSalinanModal()">
+        <i class="fas fa-copy"></i> Make a Copy
+      </button>
+      <button type="button" class="btn btn-soft-gray" style="flex:0.65;" onclick="tutupModal('modalSalinanBaharu')">Batal</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL PROMPT SIAP -->
 <div id="modalPrompt" class="modal-overlay">
   <div class="modal-content">
@@ -1282,7 +1338,9 @@
   };
   var cacheAdmin = { coursesLoaded: false, topicsByCourse: {} };
   var stateSaveFolder = { id: '', name: '', pathLabel: '', url: '', isClassroom: false };
+  var currentFileName = "";
   var fileInfoLoaded = false;
+  var modalSetujuLokasi = true;
   var currentSheetUrl = "";
   var confirmCallback = null;
 
@@ -1555,9 +1613,9 @@
     );
   }
 
-  /* ================= TAB HANTAR eRPH: ACCORDION PANEL ================= */
+  /* ================= TAB HANTAR eRPH: ACCORDION & MODAL MAKE A COPY ================= */
   function tutupSemuaPanelHantar_(kecualiId) {
-    ['student-gc-panel', 'fail-minggu-panel', 'gc-panel'].forEach(function(id) {
+    ['student-gc-panel', 'gc-panel'].forEach(function(id) {
       if (id !== kecualiId) {
         var el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -1571,14 +1629,6 @@
     tutupSemuaPanelHantar_('student-gc-panel');
     stuPanel.style.display = opening ? 'block' : 'none';
     if (opening && !cacheStudent.coursesLoaded) inisialisasiTabHantar(false);
-  }
-
-  function toggleFailPanel() {
-    var failPanel = document.getElementById('fail-minggu-panel');
-    var opening = (failPanel.style.display === 'none' || failPanel.style.display === '');
-    tutupSemuaPanelHantar_('fail-minggu-panel');
-    failPanel.style.display = opening ? 'block' : 'none';
-    if (opening && !fileInfoLoaded) muatInfoFailDanLokasi();
   }
 
   function toggleGCPanel() {
@@ -1615,147 +1665,168 @@
     return { id: courseId || '', name: '', rawName: '', section: '' };
   }
 
-  /* ================= PENGURUSAN FAIL & FOLDER CLASSROOM ================= */
-  function muatInfoFailDanLokasi() {
-    var kelas = dapatkanObjekKelasDipilih_();
-    document.getElementById('txtLokasiSimpanan').innerText = "Mengesan folder Classroom...";
+  function cadangNamaMingguBaharu_(namaAsal) {
+    var asas = String(namaAsal || '').trim();
+    if (!asas) return 'e-RPH Minggu Baharu';
+    if (/(minggu\s*)(\d+)/i.test(asas)) {
+      return asas.replace(/(minggu\s*)(\d+)/i, function(_, prefix, numStr) {
+        var nextNum = parseInt(numStr, 10) + 1;
+        var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+        return prefix + padded;
+      });
+    }
+    if (/(\b[MW])(\d+)\b/i.test(asas)) {
+      return asas.replace(/(\b[MW])(\d+)\b/i, function(_, prefix, numStr) {
+        var nextNum = parseInt(numStr, 10) + 1;
+        var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+        return prefix + padded;
+      });
+    }
+    return asas + ' - Minggu Seterusnya';
+  }
 
+  function muatInfoFailDanLokasi(onDone) {
+    var kelas = dapatkanObjekKelasDipilih_();
     runCore('dapatkanInfoFailDanLokasi', [{ rawName: kelas.rawName, section: kelas.section }],
       function(info) {
-        if (!info) return;
-        fileInfoLoaded = true;
-        document.getElementById('inpNamaFail').value = info.fileName || "";
-        stateSaveFolder = info.saveFolder || {};
-        paparLokasiSimpanan_(stateSaveFolder);
+        if (info) {
+          fileInfoLoaded = true;
+          currentFileName = info.fileName || "";
+          stateSaveFolder = info.saveFolder || {};
+        }
+        if (typeof onDone === 'function') onDone();
       },
-      function(err) {
-        document.getElementById('txtLokasiSimpanan').innerText = "Gagal mengesan folder";
-        showToast("Ralat info fail: " + err.message, "error");
+      function() {
+        if (typeof onDone === 'function') onDone();
       }
     );
   }
 
-  function paparLokasiSimpanan_(folder) {
-    var txtEl = document.getElementById('txtLokasiSimpanan');
-    var linkEl = document.getElementById('linkLokasiSimpanan');
-    var label = (folder && (folder.pathLabel || folder.name)) ? (folder.pathLabel || folder.name) : "My Drive";
+  function isiPaparanModalSalinan_() {
+    var inp = document.getElementById('inpNamaSalinanBaharu');
+    inp.value = cadangNamaMingguBaharu_(currentFileName);
+
+    var txtEl = document.getElementById('modalTxtLokasi');
+    var linkEl = document.getElementById('modalLinkLokasi');
+    var label = (stateSaveFolder && (stateSaveFolder.pathLabel || stateSaveFolder.name))
+      ? (stateSaveFolder.pathLabel || stateSaveFolder.name)
+      : "My Drive";
     txtEl.innerText = label;
 
-    if (folder && folder.url) {
-      linkEl.href = folder.url;
+    if (stateSaveFolder && stateSaveFolder.url) {
+      linkEl.href = stateSaveFolder.url;
       linkEl.style.display = "inline";
     } else {
       linkEl.style.display = "none";
     }
+
+    setTimeout(function() { inp.focus(); inp.select(); }, 50);
   }
 
-  function simpanNamaFail() {
-    var namaBaharu = document.getElementById('inpNamaFail').value.trim();
-    if (!namaBaharu) return showToast("Sila masukkan nama fail yang sah.", "warning");
+  function bukaModalSalinanBaharu() {
+    modalSetujuLokasi = true;
+    document.getElementById('btnSetujuLokasi').className = 'choice-btn active-yes';
+    document.getElementById('btnTukarLokasi').className = 'choice-btn';
+    document.getElementById('wrapPilihFolderModal').style.display = 'none';
+    document.getElementById('modalSalinanBaharu').style.display = 'flex';
 
-    showLoader("Menukar nama fail...");
-    runCore('namakanFailSemasa', [namaBaharu],
-      function(res) {
-        hideLoader();
-        document.getElementById('inpNamaFail').value = res.fileName;
-        showToast("Nama fail dikemas kini kepada: " + res.fileName, "success");
-      },
-      function(err) {
-        hideLoader();
-        showToast("Gagal menamakan fail: " + err.message, "error");
-      }
-    );
-  }
-
-  function togglePanelLokasi() {
-    var panel = document.getElementById('panel-lokasi-simpanan');
-    var opening = (panel.style.display === 'none' || panel.style.display === '');
-    panel.style.display = opening ? 'block' : 'none';
-
-    if (opening) {
-      var sel = document.getElementById('selLokasiFolder');
-      sel.innerHTML = '<option value="">Memuatkan senarai folder...</option>';
-      var kelas = dapatkanObjekKelasDipilih_();
-
-      runCore('senaraiFolderSimpanan', [{ rawName: kelas.rawName, section: kelas.section }],
-        function(folders) {
-          if (!folders || folders.length === 0) {
-            sel.innerHTML = '<option value="">Tiada folder ditemui</option>';
-            return;
-          }
-          sel.innerHTML = "";
-          folders.forEach(function(f) {
-            var opt = document.createElement('option');
-            opt.value = f.id;
-            opt.innerText = f.label;
-            if (f.id === stateSaveFolder.id) opt.selected = true;
-            sel.appendChild(opt);
-          });
-        },
-        function(err) {
-          sel.innerHTML = '<option value="">Gagal memuatkan folder</option>';
-          showToast("Ralat senarai folder: " + err.message, "error");
-        }
-      );
+    if (fileInfoLoaded) {
+      isiPaparanModalSalinan_();
+    } else {
+      document.getElementById('inpNamaSalinanBaharu').value = '';
+      document.getElementById('modalTxtLokasi').innerText = 'Mengesan folder Classroom...';
+      document.getElementById('modalLinkLokasi').style.display = 'none';
+      muatInfoFailDanLokasi(function() {
+        isiPaparanModalSalinan_();
+      });
     }
   }
 
-  function sahkanLokasiSimpanan(pindahFailAktif) {
-    var sel = document.getElementById('selLokasiFolder');
-    var targetId = sel.value;
-    if (!targetId) return showToast("Sila pilih folder simpanan dahulu.", "warning");
+  function pilihPersetujuanLokasi(setuju) {
+    modalSetujuLokasi = Boolean(setuju);
+    var btnYa = document.getElementById('btnSetujuLokasi');
+    var btnTidak = document.getElementById('btnTukarLokasi');
+    var wrap = document.getElementById('wrapPilihFolderModal');
 
+    if (modalSetujuLokasi) {
+      btnYa.className = 'choice-btn active-yes';
+      btnTidak.className = 'choice-btn';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    btnYa.className = 'choice-btn';
+    btnTidak.className = 'choice-btn active-no';
+    wrap.style.display = 'block';
+
+    var sel = document.getElementById('selFolderModal');
+    sel.innerHTML = '<option value="">Memuatkan senarai folder...</option>';
     var kelas = dapatkanObjekKelasDipilih_();
-    showLoader("Menetapkan lokasi simpanan...");
 
-    runCore('tetapkanDanPindahLokasi', [{
-      targetFolderId: targetId,
-      rawName: kelas.rawName,
-      section: kelas.section,
-      moveCurrentFile: Boolean(pindahFailAktif)
-    }],
-      function(res) {
-        hideLoader();
-        stateSaveFolder = res.folder || {};
-        paparLokasiSimpanan_(stateSaveFolder);
-        document.getElementById('panel-lokasi-simpanan').style.display = 'none';
-        showToast("Fail dipindahkan ke: " + (stateSaveFolder.pathLabel || stateSaveFolder.name), "success");
+    runCore('senaraiFolderSimpanan', [{ rawName: kelas.rawName, section: kelas.section }],
+      function(folders) {
+        if (!folders || folders.length === 0) {
+          sel.innerHTML = '<option value="">Tiada folder ditemui</option>';
+          return;
+        }
+        sel.innerHTML = "";
+        folders.forEach(function(f) {
+          var opt = document.createElement('option');
+          opt.value = f.id;
+          opt.innerText = f.label;
+          if (f.id === stateSaveFolder.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
       },
       function(err) {
-        hideLoader();
-        showToast("Gagal menetapkan folder: " + err.message, "error");
+        sel.innerHTML = '<option value="">Gagal memuatkan folder</option>';
+        showToast("Ralat senarai folder: " + err.message, "error");
       }
     );
   }
 
-  function jalankanBinaSalinanMinggu() {
-    var kelas = dapatkanObjekKelasDipilih_();
-    var namaAsas = document.getElementById('inpNamaFail').value.trim();
-    var panelLokasi = document.getElementById('panel-lokasi-simpanan');
-    var selLokasi = document.getElementById('selLokasiFolder');
-    var targetFolderId = (panelLokasi.style.display === 'block' && selLokasi.value)
-      ? selLokasi.value
-      : (stateSaveFolder.id || '__DEFAULT_CLASSROOM__');
+  function prosesBinaSalinanModal() {
+    var namaBaharu = document.getElementById('inpNamaSalinanBaharu').value.trim();
+    if (!namaBaharu) return showToast("Sila masukkan nama fail baharu dahulu.", "warning");
 
-    showLoader("Membina salinan minggu seterusnya...");
+    var targetFolderId = stateSaveFolder.id || '__DEFAULT_CLASSROOM__';
+    if (!modalSetujuLokasi) {
+      var sel = document.getElementById('selFolderModal');
+      if (!sel.value) return showToast("Sila pilih folder simpanan baharu dahulu.", "warning");
+      targetFolderId = sel.value;
+    }
+
+    var kelas = dapatkanObjekKelasDipilih_();
+    tutupModal('modalSalinanBaharu');
+    showLoader("Membina salinan (Make a Copy)...");
+
     runCore('binaSalinanMingguSeterusnya', [{
-      baseName: namaAsas,
+      exactName: namaBaharu,
       rawName: kelas.rawName,
       section: kelas.section,
-      targetFolderId: targetFolderId
+      targetFolderId: targetFolderId,
+      savePreferredFolder: !modalSetujuLokasi
     }],
       function(res) {
         hideLoader();
+        stateSaveFolder = {
+          id: res.folderId,
+          name: res.folderName,
+          pathLabel: res.pathLabel || res.folderName,
+          url: res.folderUrl,
+          isClassroom: Boolean(res.isClassroom)
+        };
+
         var box = document.getElementById('boxHasilSalinan');
         box.innerHTML =
           '<strong><i class="fas fa-check-circle"></i> Salinan Baharu Siap</strong><br>' +
           'Fail: ' + escapeHtml(res.fileName) + '<br>' +
           'Lokasi: ' + escapeHtml(res.pathLabel || res.folderName) + '<br>' +
           '<a href="' + escapeHtml(res.fileUrl) + '" target="_blank">' +
-            '<i class="fas fa-arrow-up-right-from-square"></i> Buka Fail Minggu Baharu' +
+            '<i class="fas fa-arrow-up-right-from-square"></i> Buka Fail Baharu' +
           '</a>';
         box.style.display = 'block';
-        showToast("Salinan minggu baharu siap di " + (res.pathLabel || res.folderName) + "!", "success");
+        showToast("Fail baharu siap disimpan di " + (res.pathLabel || res.folderName) + "!", "success");
       },
       function(err) {
         hideLoader();
