@@ -820,7 +820,12 @@ function getStudentCourses() {
     } while (pageToken);
 
     return allCourses.map(function(c) {
-      return { id: c.id, name: c.name + (c.section ? ' (' + c.section + ')' : '') };
+      return {
+        id: c.id,
+        name: c.name + (c.section ? ' (' + c.section + ')' : ''),
+        rawName: c.name || '',
+        section: c.section || ''
+      };
     });
   } catch (e) {
     throw new Error("Gagal mengambil senarai kelas (Murid): " + e.message);
@@ -880,6 +885,368 @@ function getStudentTopicsAndWork(courseId) {
   } catch (e) {
     throw new Error("Gagal memuatkan topik & tugasan: " + e.message);
   }
+}
+
+/**
+ * =================================================================
+ * 12. PENGURUSAN FAIL, FOLDER CLASSROOM (STUDENT) & SALINAN MINGGU
+ * =================================================================
+ */
+function simpanPilihanGCUser(courseId, topicId) {
+  var uProps = PropertiesService.getUserProperties();
+  var batch = {};
+  if (typeof courseId === 'string') batch.ERPH_LAST_STU_COURSE = courseId;
+  if (typeof topicId === 'string') batch.ERPH_LAST_STU_TOPIC = topicId;
+  if (Object.keys(batch).length > 0) uProps.setProperties(batch);
+  return { ok: true };
+}
+
+function dapatkanPilihanGCUser() {
+  var uProps = PropertiesService.getUserProperties();
+  return {
+    courseId: uProps.getProperty('ERPH_LAST_STU_COURSE') || '',
+    topicId: uProps.getProperty('ERPH_LAST_STU_TOPIC') || '',
+    customFolderId: uProps.getProperty('ERPH_CUSTOM_FOLDER_ID') || ''
+  };
+}
+
+function dapatkanFolderClassroomStudent_(rawName, section, autoCreate) {
+  var root = DriveApp.getRootFolder();
+  var classroomRoot = null;
+
+  var cIter = root.getFoldersByName('Classroom');
+  if (cIter.hasNext()) {
+    classroomRoot = cIter.next();
+  } else if (autoCreate) {
+    classroomRoot = root.createFolder('Classroom');
+  }
+
+  var cleanRaw = String(rawName || '').trim();
+  var cleanSec = String(section || '').trim();
+  var calonNama = [];
+  if (cleanRaw && cleanSec) {
+    calonNama.push(cleanRaw + ' ' + cleanSec);
+    calonNama.push(cleanRaw + ' (' + cleanSec + ')');
+  }
+  if (cleanRaw) calonNama.push(cleanRaw);
+
+  if (classroomRoot && calonNama.length > 0) {
+    for (var i = 0; i < calonNama.length; i++) {
+      var subIter = classroomRoot.getFoldersByName(calonNama[i]);
+      if (subIter.hasNext()) {
+        var f = subIter.next();
+        return {
+          id: f.getId(),
+          name: f.getName(),
+          pathLabel: 'Classroom / ' + f.getName(),
+          url: f.getUrl(),
+          isClassroom: true,
+          exists: true
+        };
+      }
+    }
+
+    var targetLower = cleanRaw.toLowerCase();
+    var allSub = classroomRoot.getFolders();
+    while (allSub.hasNext()) {
+      var sf = allSub.next();
+      if (sf.getName().toLowerCase().indexOf(targetLower) !== -1) {
+        return {
+          id: sf.getId(),
+          name: sf.getName(),
+          pathLabel: 'Classroom / ' + sf.getName(),
+          url: sf.getUrl(),
+          isClassroom: true,
+          exists: true
+        };
+      }
+    }
+
+    if (autoCreate) {
+      var created = classroomRoot.createFolder(calonNama[0]);
+      return {
+        id: created.getId(),
+        name: created.getName(),
+        pathLabel: 'Classroom / ' + created.getName(),
+        url: created.getUrl(),
+        isClassroom: true,
+        exists: true
+      };
+    }
+
+    return {
+      id: '__DEFAULT_CLASSROOM__',
+      name: calonNama[0],
+      pathLabel: 'Classroom / ' + calonNama[0],
+      url: classroomRoot.getUrl(),
+      isClassroom: true,
+      exists: false
+    };
+  }
+
+  if (classroomRoot) {
+    return {
+      id: classroomRoot.getId(),
+      name: classroomRoot.getName(),
+      pathLabel: 'Classroom',
+      url: classroomRoot.getUrl(),
+      isClassroom: true,
+      exists: true
+    };
+  }
+
+  if (calonNama.length > 0) {
+    return {
+      id: '__DEFAULT_CLASSROOM__',
+      name: calonNama[0],
+      pathLabel: 'Classroom / ' + calonNama[0],
+      url: root.getUrl(),
+      isClassroom: true,
+      exists: false
+    };
+  }
+
+  return {
+    id: root.getId(),
+    name: root.getName() || 'My Drive',
+    pathLabel: 'My Drive',
+    url: root.getUrl(),
+    isClassroom: false,
+    exists: true
+  };
+}
+
+function dapatkanInfoFailDanLokasi(opts) {
+  opts = opts || {};
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var file = DriveApp.getFileById(ss.getId());
+  var uProps = PropertiesService.getUserProperties();
+
+  var lokasiSemasa = { id: '', name: 'My Drive', url: '' };
+  var parents = file.getParents();
+  if (parents.hasNext()) {
+    var pf = parents.next();
+    lokasiSemasa = { id: pf.getId(), name: pf.getName(), url: pf.getUrl() };
+  }
+
+  var gcFolder = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
+  var activeFolder = gcFolder;
+
+  var customFolderId = uProps.getProperty('ERPH_CUSTOM_FOLDER_ID');
+  if (customFolderId && customFolderId !== '__DEFAULT_CLASSROOM__') {
+    try {
+      var cf = DriveApp.getFolderById(customFolderId);
+      if (!cf.isTrashed()) {
+        activeFolder = {
+          id: cf.getId(),
+          name: cf.getName(),
+          pathLabel: cf.getName(),
+          url: cf.getUrl(),
+          isClassroom: (cf.getId() === gcFolder.id),
+          exists: true
+        };
+      }
+    } catch (e) {
+      uProps.deleteProperty('ERPH_CUSTOM_FOLDER_ID');
+    }
+  }
+
+  return {
+    ok: true,
+    fileId: ss.getId(),
+    fileName: ss.getName(),
+    fileUrl: ss.getUrl(),
+    currentParent: lokasiSemasa,
+    classroomFolder: gcFolder,
+    saveFolder: activeFolder
+  };
+}
+
+function senaraiFolderSimpanan(opts) {
+  opts = opts || {};
+  var list = [];
+  var seen = {};
+
+  var gcFolder = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
+  var gcValue = gcFolder.exists ? gcFolder.id : '__DEFAULT_CLASSROOM__';
+  list.push({
+    id: gcValue,
+    name: gcFolder.name,
+    pathLabel: gcFolder.pathLabel,
+    url: gcFolder.url,
+    isClassroom: true,
+    label: '⭐ ' + gcFolder.pathLabel + ' (Lalai Classroom)'
+  });
+  seen[gcValue] = true;
+  if (gcFolder.id) seen[gcFolder.id] = true;
+
+  var root = DriveApp.getRootFolder();
+  if (!seen[root.getId()]) {
+    list.push({
+      id: root.getId(),
+      name: 'My Drive',
+      pathLabel: 'My Drive',
+      url: root.getUrl(),
+      isClassroom: false,
+      label: '📁 My Drive (Utama)'
+    });
+    seen[root.getId()] = true;
+  }
+
+  var cIter = root.getFoldersByName('Classroom');
+  if (cIter.hasNext()) {
+    var cRoot = cIter.next();
+    var cSub = cRoot.getFolders();
+    var cHad = 0;
+    while (cSub.hasNext() && cHad < 15) {
+      var sf = cSub.next();
+      if (!seen[sf.getId()]) {
+        list.push({
+          id: sf.getId(),
+          name: sf.getName(),
+          pathLabel: 'Classroom / ' + sf.getName(),
+          url: sf.getUrl(),
+          isClassroom: true,
+          label: '🎓 Classroom / ' + sf.getName()
+        });
+        seen[sf.getId()] = true;
+        cHad++;
+      }
+    }
+  }
+
+  var iter = root.getFolders();
+  var had = 0;
+  while (iter.hasNext() && had < 20) {
+    var f = iter.next();
+    if (!seen[f.getId()] && f.getName() !== 'Classroom') {
+      list.push({
+        id: f.getId(),
+        name: f.getName(),
+        pathLabel: 'My Drive / ' + f.getName(),
+        url: f.getUrl(),
+        isClassroom: false,
+        label: '📁 My Drive / ' + f.getName()
+      });
+      seen[f.getId()] = true;
+      had++;
+    }
+  }
+
+  return list;
+}
+
+function namakanFailSemasa(namaBaharu) {
+  var bersih = String(namaBaharu || '').trim();
+  if (!bersih) throw new Error("Nama fail tidak boleh kosong.");
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.rename(bersih);
+  return {
+    ok: true,
+    fileName: ss.getName(),
+    fileUrl: ss.getUrl()
+  };
+}
+
+function tetapkanDanPindahLokasi(opts) {
+  opts = opts || {};
+  var targetId = opts.targetFolderId || '__DEFAULT_CLASSROOM__';
+  var uProps = PropertiesService.getUserProperties();
+  var folderObj;
+  var isClassroom = false;
+  var pathLabel = '';
+
+  if (targetId === '__DEFAULT_CLASSROOM__' || opts.useDefaultClassroom) {
+    var gcInfo = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, true);
+    folderObj = DriveApp.getFolderById(gcInfo.id);
+    uProps.deleteProperty('ERPH_CUSTOM_FOLDER_ID');
+    isClassroom = true;
+    pathLabel = gcInfo.pathLabel;
+  } else {
+    folderObj = DriveApp.getFolderById(targetId);
+    uProps.setProperty('ERPH_CUSTOM_FOLDER_ID', folderObj.getId());
+    pathLabel = folderObj.getName();
+    try {
+      var gcCheck = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
+      if (gcCheck.id === folderObj.getId()) {
+        isClassroom = true;
+        pathLabel = gcCheck.pathLabel;
+        uProps.deleteProperty('ERPH_CUSTOM_FOLDER_ID');
+      }
+    } catch (e) {}
+  }
+
+  if (opts.moveCurrentFile !== false) {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    DriveApp.getFileById(ss.getId()).moveTo(folderObj);
+  }
+
+  return {
+    ok: true,
+    moved: opts.moveCurrentFile !== false,
+    folder: {
+      id: folderObj.getId(),
+      name: folderObj.getName(),
+      pathLabel: pathLabel,
+      url: folderObj.getUrl(),
+      isClassroom: isClassroom,
+      exists: true
+    }
+  };
+}
+
+function binaSalinanMingguSeterusnya(opts) {
+  opts = opts || {};
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var fileAsal = DriveApp.getFileById(ss.getId());
+  var namaAsas = String(opts.baseName || ss.getName()).trim() || ss.getName();
+
+  var namaSalinan = '';
+  if (/(minggu\s*)(\d+)/i.test(namaAsas)) {
+    namaSalinan = namaAsas.replace(/(minggu\s*)(\d+)/i, function(_, prefix, numStr) {
+      var nextNum = parseInt(numStr, 10) + 1;
+      var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+      return prefix + padded;
+    });
+  } else if (/(\b[MW])(\d+)\b/i.test(namaAsas)) {
+    namaSalinan = namaAsas.replace(/(\b[MW])(\d+)\b/i, function(_, prefix, numStr) {
+      var nextNum = parseInt(numStr, 10) + 1;
+      var padded = numStr.length > 1 ? String(nextNum).padStart(numStr.length, '0') : String(nextNum);
+      return prefix + padded;
+    });
+  } else {
+    namaSalinan = namaAsas + ' - Minggu Seterusnya';
+  }
+
+  var folderTujuan;
+  var pathLabel = '';
+  var targetId = opts.targetFolderId || '';
+
+  if (targetId && targetId !== '__DEFAULT_CLASSROOM__') {
+    folderTujuan = DriveApp.getFolderById(targetId);
+    pathLabel = folderTujuan.getName();
+    try {
+      var gcCheck = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, false);
+      if (gcCheck.id === folderTujuan.getId()) pathLabel = gcCheck.pathLabel;
+    } catch (e) {}
+  } else {
+    var gcFolder = dapatkanFolderClassroomStudent_(opts.rawName, opts.section, true);
+    folderTujuan = DriveApp.getFolderById(gcFolder.id);
+    pathLabel = gcFolder.pathLabel;
+  }
+
+  var failBaharu = fileAsal.makeCopy(namaSalinan, folderTujuan);
+
+  return {
+    ok: true,
+    fileId: failBaharu.getId(),
+    fileName: failBaharu.getName(),
+    fileUrl: failBaharu.getUrl(),
+    folderId: folderTujuan.getId(),
+    folderName: folderTujuan.getName(),
+    pathLabel: pathLabel,
+    folderUrl: folderTujuan.getUrl()
+  };
 }
 
 function janaAssignmentSetahun(courseId, topicOption, newTopicName) {
